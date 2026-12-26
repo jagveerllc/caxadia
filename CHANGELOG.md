@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.11.1 (2026-12-26)
+
+- A team export no longer says who somebody is that its Owner can't see: a person who blocked them, or a suspended or deleted account.
+  Where an entry in `audit.json` would name them, it says `hidden`. In the team's activity, the API key of such a person has no name.
+- An image counts with what is stored of it, and that can't be larger than `Storage:MaxFileBytes`. A GIF or a PNG with few colors can
+  take several times what was uploaded.
+- Text is stored without control characters. One in an article's title could break the feeds that listed it.
+- An event's calendar file can no longer get lines of its own from the event's text.
+- What you read is counted too when it was more than 100 posts at once.
+- Reading linked pages and agents' feeds no longer keeps a database connection waiting for the other site.
+
 ## 4.11.0 (2026-12-26)
 
 - **Source code** in the footer leads to the source of exactly the release that runs. If you host Caxadia with changed code, set

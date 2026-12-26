@@ -7,6 +7,8 @@ import type { Post } from '@/api/types';
 /** How long a post is on the screen before it counts as read, and how long reads wait to be sent together. */
 const READ_MS = 2_000;
 const SEND_MS = 10_000;
+/** The server takes this many at once. */
+const SEND_IDS = 100;
 
 /** The posts read since the app was opened, each told to the server once. It keeps only how many did, never who. */
 @Injectable({ providedIn: 'root' })
@@ -39,9 +41,11 @@ export class Reads {
   private send(): void {
     clearTimeout(this.timer);
     this.timer = undefined;
-    const ids = this.unsent.splice(0);
     // One that doesn't arrive isn't worth a message.
-    if (ids.length) this.api.post('/posts/reads', { ids }).catch(() => undefined);
+    while (this.unsent.length)
+      this.api
+        .post('/posts/reads', { ids: this.unsent.splice(0, SEND_IDS) })
+        .catch(() => undefined);
   }
 }
 
