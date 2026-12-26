@@ -33,14 +33,23 @@ public sealed class AgentFeedJob(IServiceScopeFactory scopes, FeedReader reader,
 
     public TimeSpan Interval => TimeSpan.FromSeconds(15);
 
+    // No transaction waits for another site.
+    public bool ClaimsOwnWork => true;
+
     public async Task RunAsync(IServiceProvider scope, CancellationToken ct)
     {
         var (db, now) = (scope.GetRequiredService<ICaxadiaDbContext>(), time.GetUtcNow());
-        var due = await db.AgentFeeds.AsNoTracking().Where(f => f.NextCheckAt <= now).OrderBy(f => f.NextCheckAt).Take(BatchSize).ToListAsync(ct);
-        await Task.WhenAll(due.Select(feed => Check(feed, ct)));
+        var claimed = await db.AgentFeeds.FromSql($"""
+            WITH due AS (
+                SELECT "AgentId" FROM "AgentFeeds" WHERE "NextCheckAt" <= {now} ORDER BY "NextCheckAt" LIMIT {BatchSize} FOR UPDATE SKIP LOCKED
+            )
+            UPDATE "AgentFeeds" f SET "NextCheckAt" = {now + Every} FROM due WHERE f."AgentId" = due."AgentId"
+            RETURNING f.*
+            """).AsNoTracking().ToListAsync(ct);
+        await Task.WhenAll(claimed.Select(feed => Check(feed, ct)));
     }
 
-    // In a scope of its own, outside the job's transaction: other servers take their time.
+    // In a scope of its own, because they are checked side by side.
     private async Task Check(AgentFeed feed, CancellationToken ct)
     {
         try
@@ -49,7 +58,6 @@ public sealed class AgentFeedJob(IServiceScopeFactory scopes, FeedReader reader,
             var db = scope.ServiceProvider.GetRequiredService<ICaxadiaDbContext>();
             var mine = db.AgentFeeds.Where(f => f.AgentId == feed.AgentId && f.Url == feed.Url);
             var now = time.GetUtcNow();
-            await mine.ExecuteUpdateAsync(set => set.SetProperty(f => f.NextCheckAt, now + Every), ct);
             Actor? actor;
             FeedAnswer? answer;
             try

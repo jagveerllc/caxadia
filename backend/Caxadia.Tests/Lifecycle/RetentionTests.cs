@@ -40,6 +40,18 @@ public sealed class RetentionTests : LifecycleTest
         Assert.Equal((0, 0, 0), (await db.Notifications.CountAsync(), await db.Audit.CountAsync(), await db.ChatActions.CountAsync()));
     }
 
+    [PostgresFact]
+    public async Task ALinkWhosePageWasNeverReadToTheEndGoes()
+    {
+        var alice = await Person("alice");
+        foreach (var name in new[] { "waiting", "started", "stranded", "read" }) await Post(alice, $"https://harbour.example/{name}");
+        await db.PostLinks.Where(l => !l.Url.EndsWith("waiting")).ExecuteUpdateAsync(set => set.SetProperty(l => l.StartedAt, Now.AddMinutes(-50)));
+        await db.PostLinks.Where(l => l.Url.EndsWith("stranded") || l.Url.EndsWith("read")).ExecuteUpdateAsync(set => set.SetProperty(l => l.StartedAt, Now.AddHours(-2)));
+        await db.PostLinks.Where(l => l.Url.EndsWith("read")).ExecuteUpdateAsync(set => set.SetProperty(l => l.Title, "Seals"));
+        Assert.True(await Run<RecordsRetentionJob>());
+        Assert.Equal(["read", "started", "waiting"], (await db.PostLinks.Select(l => l.Url).ToListAsync()).Select(url => url.Split('/')[^1]).Order());
+    }
+
     [Fact]
     public void RetentionSettingsAreRefusedOutsideTheirRanges()
     {

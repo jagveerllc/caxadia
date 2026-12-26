@@ -157,6 +157,19 @@ public sealed class AgentFeedTests : SocialTest
         Assert.Equal(400, await Status(() => Save()));
     }
 
+    [PostgresFact]
+    public async Task TwoRunsAtOnceAskOnce()
+    {
+        await World();
+        await Save();
+        Add("Seals", "They are back");
+        var asked = web.Asked.Count;
+        clock.Advance(AgentFeedJob.Every);
+        await Task.WhenAll(services.Run<AgentFeedJob>(), services.Run<AgentFeedJob>());
+        Assert.Equal(asked + 1, web.Asked.Count);
+        Assert.Single(await Bodies());
+    }
+
     public override async Task DisposeAsync()
     {
         if (services is not null) await services.DisposeAsync();

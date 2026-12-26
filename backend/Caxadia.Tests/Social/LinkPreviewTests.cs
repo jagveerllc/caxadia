@@ -132,6 +132,29 @@ public sealed class LinkPreviewTests : SocialTest
         Assert.Null((await Detail(alice, file.Id)).Link);   // Not a page
     }
 
+    [PostgresFact]
+    public async Task TwoRunsAtOnceAskForEachPageOnce()
+    {
+        var alice = await Person("alice");
+        var web = new FakeWeb();
+        var both = new TaskCompletionSource();
+        for (var i = 0; i < 2 * LinkPreviewJob.BatchSize; i++)
+        {
+            var url = $"https://harbour.example/{i}";
+            await Post(alice, url);
+            web[url] = async _ =>
+            {
+                if (web.Asked.Count == 2 * LinkPreviewJob.BatchSize) both.TrySetResult();
+                await both.Task.WaitAsync(TimeSpan.FromSeconds(4));   // Until the other run has its pages too
+                return await Html(Page)(null!);
+            };
+        }
+        await Task.WhenAll(Run(web), Run(web));
+        Assert.Equal(2 * LinkPreviewJob.BatchSize, web.Asked.Where(url => !url.EndsWith(".png", StringComparison.Ordinal)).Distinct().Count());
+        Assert.Equal(2 * LinkPreviewJob.BatchSize, await db.PostLinks.CountAsync(l => l.Title == "Seals & tides"));
+        Assert.Equal(2 * LinkPreviewJob.BatchSize, web.Asked.Count(url => !url.EndsWith(".png", StringComparison.Ordinal)));
+    }
+
     private Task<PostDto> Post(Actor author, string body) => social.CreatePost(author, new(author.Require(), body), null);
 
     private async Task<PostDto> Detail(Actor viewer, Guid id)

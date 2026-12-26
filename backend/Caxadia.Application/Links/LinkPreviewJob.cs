@@ -29,14 +29,23 @@ public sealed class LinkPreviewJob(IServiceScopeFactory scopes, OutboundHttp htt
 
     public TimeSpan Interval => TimeSpan.FromSeconds(5);
 
+    // No transaction waits for another site.
+    public bool ClaimsOwnWork => true;
+
     public async Task RunAsync(IServiceProvider scope, CancellationToken ct)
     {
         var db = scope.GetRequiredService<ICaxadiaDbContext>();
-        var waiting = await db.PostLinks.AsNoTracking().Where(l => l.StartedAt == null).OrderBy(l => l.QueuedAt).Take(BatchSize).ToListAsync(ct);
-        await Task.WhenAll(waiting.Select(link => Read(link, ct)));
+        var claimed = await db.PostLinks.FromSql($"""
+            WITH waiting AS (
+                SELECT "PostId" FROM "PostLinks" WHERE "StartedAt" IS NULL ORDER BY "QueuedAt" LIMIT {BatchSize} FOR UPDATE SKIP LOCKED
+            )
+            UPDATE "PostLinks" l SET "StartedAt" = {time.GetUtcNow()} FROM waiting WHERE l."PostId" = waiting."PostId"
+            RETURNING l.*
+            """).AsNoTracking().ToListAsync(ct);
+        await Task.WhenAll(claimed.Select(link => Read(link, ct)));
     }
 
-    // In a scope of its own, outside the job's transaction: an image is stored before the row that names it.
+    // In a scope of its own, because they are read side by side.
     private async Task Read(PostLink link, CancellationToken ct)
     {
         try
@@ -44,7 +53,6 @@ public sealed class LinkPreviewJob(IServiceScopeFactory scopes, OutboundHttp htt
             await using var scope = scopes.CreateAsyncScope();
             var db = scope.ServiceProvider.GetRequiredService<ICaxadiaDbContext>();
             var mine = db.PostLinks.Where(l => l.PostId == link.PostId && l.Url == link.Url);
-            await mine.ExecuteUpdateAsync(set => set.SetProperty(l => l.StartedAt, time.GetUtcNow()), ct);
             if (await Page(link.Url, ct) is not var (summary, address))
             {
                 await mine.ExecuteDeleteAsync(ct);
@@ -103,7 +111,7 @@ public sealed class LinkPreviewJob(IServiceScopeFactory scopes, OutboundHttp htt
             await services.GetRequiredService<MediaStore>().StoreAsync(image, picture.Content, ct);
             return image;
         }
-        catch (Exception error) when (error is OutboundException or UnsupportedImageException or LimitReachedException or StorageUnavailableException)
+        catch (Exception error) when (error is OutboundException or UnsupportedImageException or FileTooLargeException or LimitReachedException or StorageUnavailableException)
         {
             return null;
         }
