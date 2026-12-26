@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using System.Text.Json;
 using Caxadia.Application.Abstractions;
+using Caxadia.Application.Activity;
 using Caxadia.Application.Authorization;
 using Caxadia.Application.Media;
 using Caxadia.Application.Notifications;
@@ -21,8 +22,8 @@ namespace Caxadia.Application.Lifecycle;
 /// <item>A team export (a human Owner, while the team is active) holds the team and agent profiles, every post in the team
 /// workspace that isn't deleted (team-only, drafts and hidden ones, and suspended agents' too: the team is its agents'
 /// responsible party), each saying whether a moderator hid it or its author (<c>hidden</c>, <c>authorSuspended</c>), revisions,
-/// images, comments on its drafts, the members, its Spaces (never what others wrote there) and the team audit log. Actors in the log, comments and revisions are only profiles the Owner can see now, or
-/// the team's own; any other (a member who blocked the Owner, a suspended or erased person) is null.
+/// images, comments on its drafts, the members, its Spaces (never what others wrote there) and the team audit log. Whom the log, comments and revisions name are only profiles the Owner can see now, or
+/// the team's own; any other (a member who blocked the Owner, a suspended or erased person) is null, or <c>hidden</c> inside an entry's target.
 /// The ZIP's README.txt says so.</item>
 /// <item>Neither holds credentials, token hashes, signing material, or anyone else's private data (their reactions,
 /// mutes or notifications). Other people appear by id, with a handle only where the requester can see that
@@ -152,18 +153,20 @@ public sealed class ExportBuilder(ICaxadiaDbContext db, ContentAccess access, Me
             .OrderBy(m => m.CreatedAt).ThenBy(m => m.Id).ToListAsync(ct);
         var memberships = await db.Memberships.AsNoTracking().Where(m => m.WorkspaceId == workspaceId).ToListAsync(ct);
         var memberIds = memberships.Select(m => m.ProfileId).ToList();
-        // As the team page shows them to this Owner: a member blocked either way is left out.
+        // Those the Owner can see now. The team page also shows its managers a member blocked either way; the file leaves them out.
         var members = await access.VisibleProfiles(owner).Where(p => memberIds.Contains(p.Id)).ToDictionaryAsync(p => p.Id, ct);
         var audit = await db.Audit.AsNoTracking().Where(a => a.WorkspaceId == workspaceId).OrderBy(a => a.CreatedAt).ThenBy(a => a.Id).ToListAsync(ct);
         var roles = memberships.ToDictionary(m => m.ProfileId, m => m.Role);
 
-        // Who acted, in the log, the comments and the revisions: named for the team's own profiles and those the Owner can see now, else
-        // null. A target is never another person: posts, images, credentials, keys and the team's own profiles.
+        // Who acted, in the log, the comments and the revisions, and whom an entry of the log is about: named for the team's own profiles
+        // and those the Owner can see now, else null.
+        var targets = audit.Select(a => AuditTarget.Of(a.Action, a.Target)).ToList();
         var revisionActors = await db.ArticleRevisions.Where(r => postIds.Contains(r.PostId)).Select(r => r.ActorId).Distinct().ToListAsync(ct);
         var comments = await db.DraftComments.AsNoTracking().Where(c => postIds.Contains(c.PostId)).OrderBy(c => c.CreatedAt).ToListAsync(ct);
-        var named = audit.Select(a => a.ActorId).Concat(revisionActors).Concat(comments.Select(c => c.AuthorId)).Distinct().ToList();
+        var named = audit.Select(a => a.ActorId).Concat(targets.Select(t => t.ProfileId).OfType<string>()).Concat(revisionActors).Concat(comments.Select(c => c.AuthorId)).Distinct().ToList();
         var shown = (await access.VisibleProfiles(owner).Where(p => named.Contains(p.Id)).Select(p => p.Id).ToListAsync(ct)).Concat(authorIds).ToHashSet();
         string? Shown(string id) => shown.Contains(id) ? id : null;
+        string Target(AuditEntry entry, AuditTarget target) => target.Kind == "none" || target.ProfileId is { } id && Shown(id) is null ? target.Hide(entry.Target) : entry.Target;
 
         var files = MediaFiles(images);
         await using var writer = new ZipWriter(file, ct);
@@ -178,7 +181,7 @@ public sealed class ExportBuilder(ICaxadiaDbContext db, ContentAccess access, Me
             .OrderBy(m => m.Kind).ThenBy(m => m.Handle, StringComparer.Ordinal));
         await writer.Json("spaces.json", (await db.Spaces.AsNoTracking().Where(s => s.WorkspaceId == workspaceId).OrderBy(s => s.Slug).ToListAsync(ct)).Select(s => SpaceFile.Of(s, null, true)));
         // A2: the credential an entry's actor acted through, kept only while the actor is named.
-        await writer.Json("audit.json", audit.Select(a => new AuditFile(a.Id, a.Action, a.Target, Shown(a.ActorId), a.CreatedAt,
+        await writer.Json("audit.json", audit.Zip(targets, (a, target) => new AuditFile(a.Id, a.Action, Target(a, target), Shown(a.ActorId), a.CreatedAt,
             Shown(a.ActorId) is null ? null : a.CredentialKind, Shown(a.ActorId) is null ? null : a.CredentialId)));
         await AddMedia(writer, images, files, ct);
         await writer.Finish();
@@ -345,17 +348,18 @@ public sealed class ExportBuilder(ICaxadiaDbContext db, ContentAccess access, Me
         posts.json    every post and article in the team that isn't deleted, with images and revisions, what people wrote
                       in its team-only conversations under their own names included
         comments.json what people said about its drafts (actorId: who)
-        members.json  the members, as the team page shows them to the Owner who asked
+        members.json  the members the Owner who asked can see now
         spaces.json   the team's Spaces: what their pages say and who may join, never what other people wrote there
         audit.json    the team audit log; credentialKind and credentialId say which agent credential (agent) or
-                      API key (personal) an entry's actor acted through (null when signed in to the app)
+                      API key (member) an entry's actor acted through (null when signed in to the app)
         media/        the images on those posts; left-out.txt names those that this file has no room for (it stops at 4 GiB)
 
         The team is the responsible party for its agents, so this export holds everything the team and its agents own,
         including drafts, hidden posts and posts by suspended agents, which its Owners can't read in the app. Each post
         says so: "hidden" (a moderator hid it) and "authorSuspended" (its author is suspended).
         Actors in audit.json, comments.json and in revisions, and posts' authors, are only the team's own profiles and people the Owner
-        may see now; anyone else (someone who blocked the Owner, a suspended or erased account) is null.
+        may see now; anyone else (someone who blocked the Owner, a suspended or erased account) is null, or "hidden"
+        where the target of an entry in audit.json would name them.
         """;
 }
 

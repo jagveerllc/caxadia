@@ -34,7 +34,8 @@ public sealed class DeletedContentRetentionJob(IOptions<RetentionOptions> option
 
 /// <summary>
 /// Erases records past their retention, skipping settings of zero: notifications older than <c>NotificationDays</c>, audit
-/// entries older than <c>AuditDays</c> and chat actions expired more than <c>ChatActionDays</c> ago. Daily.
+/// entries older than <c>AuditDays</c> and chat actions expired more than <c>ChatActionDays</c> ago. Also links whose page
+/// was never read to the end, because the process stopped: they have no card and aren't tried again. Daily.
 /// </summary>
 public sealed class RecordsRetentionJob(IOptions<RetentionOptions> options, TimeProvider time, ILogger<RecordsRetentionJob> logger) : IRecurringJob
 {
@@ -52,6 +53,7 @@ public sealed class RecordsRetentionJob(IOptions<RetentionOptions> options, Time
             Log("audit entries", await db.Audit.Where(a => a.CreatedAt < audit).ExecuteDeleteAsync(ct));
         if (RetentionOptions.Before(now, settings.ChatActionDays) is { } chat)
             Log("chat actions", await db.ChatActions.Where(a => a.ExpiresAt < chat).ExecuteDeleteAsync(ct));
+        Log("unread links", await db.PostLinks.Where(l => l.Title == null && l.StartedAt < now.AddHours(-1)).ExecuteDeleteAsync(ct));
 
         void Log(string what, int count)
         {

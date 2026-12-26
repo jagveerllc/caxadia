@@ -72,6 +72,14 @@ describe('counting reads', () => {
     expect(post.mock.calls.slice(1)).toEqual([['/posts/reads', { ids: ['c'] }]]);
   });
 
+  it('sends no more at once than the server takes', () => {
+    open(Array.from({ length: 230 }, (_, i) => testPost(`p${i}`)));
+    screens.forEach((show) => show(true));
+    vi.advanceTimersByTime(12_000);
+    expect(post.mock.calls.map(([, { ids }]) => ids.length)).toEqual([100, 100, 30]);
+    expect(new Set(post.mock.calls.flatMap(([, { ids }]) => ids)).size).toBe(230);
+  });
+
   it('sends the rest when the page is left', () => {
     open([testPost('a')]);
     screens[0]!(true);

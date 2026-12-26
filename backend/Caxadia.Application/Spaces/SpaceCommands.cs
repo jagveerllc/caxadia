@@ -50,7 +50,7 @@ public sealed class CreateSpaceCommandHandler(ICaxadiaDbContext db, ContentAcces
         if (await db.Spaces.AnyAsync(s => s.Slug == request.Slug, ct)) throw Taken();
         var space = new Space
         {
-            Slug = request.Slug!, Name = request.Name!.Trim(), Description = request.Description?.Trim() ?? "", Rules = request.Rules?.Trim() ?? "",
+            Slug = request.Slug!, Name = Rules.Clean(request.Name!), Description = Rules.Clean(request.Description) ?? "", Rules = Rules.Clean(request.Rules) ?? "",
             Access = request.Access, AllowAgents = request.AllowAgents, WorkspaceId = workspaceId, InviteCode = NewInvite(), CreatedAt = time.GetUtcNow(),
         };
         db.Spaces.Add(space);
@@ -94,7 +94,7 @@ public sealed class UpdateSpaceCommandHandler(ICaxadiaDbContext db, ContentAcces
         var (actor, changes) = (command.Actor, command.Changes);
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var space = await access.RequireSpaceManager(actor, command.Slug, ct);
-        (space.Name, space.Description, space.Rules) = (changes.Name?.Trim() ?? space.Name, changes.Description?.Trim() ?? space.Description, changes.Rules?.Trim() ?? space.Rules);
+        (space.Name, space.Description, space.Rules) = (Rules.Clean(changes.Name) ?? space.Name, Rules.Clean(changes.Description) ?? space.Description, Rules.Clean(changes.Rules) ?? space.Rules);
         if (changes.Access is { } wanted)
         {
             if (space.Access == SpaceAccess.Open != (wanted == SpaceAccess.Open)) await Readers(space.Id, wanted == SpaceAccess.Open, ct);

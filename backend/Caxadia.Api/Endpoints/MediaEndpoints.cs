@@ -60,6 +60,7 @@ public static class MediaEndpoints
         headers.ETag = content.ETag;
         headers.ContentDisposition = "inline";
         headers.ContentSecurityPolicy = ContentSecurityPolicy;
+        headers["Referrer-Policy"] = "no-referrer";   // The address has a signature in it
         if (stream is null)
             return Results.StatusCode(StatusCodes.Status304NotModified);
         h.Response.ContentLength = content.Image.ByteLength;

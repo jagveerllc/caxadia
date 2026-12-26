@@ -52,6 +52,28 @@ public sealed class ImageStorageTests : LifecycleTest
     }
 
     [PostgresFact]
+    public async Task AnImageCountsWithWhatIsStoredOfItNotWithWhatWasUploaded()
+    {
+        var alice = await Person("alice");
+        await Upload(alice);
+        var (upload, workspace) = (Noise(400), await PersonalWorkspace(alice));
+        await PlanWith("storage_mb", 1);
+        await LeaveRoom(workspace, upload.Length + 100);
+        await Assert.ThrowsAsync<LimitReachedException>(() => social.Send(new UploadMediaCommand(alice, upload, null, null)));
+        db.ChangeTracker.Clear();
+        Assert.Equal(1, await db.MediaObjects.CountAsync());
+
+        await PlanWith("storage_mb", null);
+        var size = upload.Length + 100;
+        using var small = With(("Storage:MaxFileBytes", $"{size}"), ("Media:MaxImageBytes", $"{size}"));
+        var large = await Assert.ThrowsAsync<FileTooLargeException>(() => small.Send(new UploadMediaCommand(alice, upload, null, null)));
+        Assert.Equal((413, "file-too-large", (long)size), (large.Status, large.Code, large.Extensions!["max"]));
+        db.ChangeTracker.Clear();
+        await social.Send(new UploadMediaCommand(alice, upload, null, null));
+        Assert.True(await db.MediaObjects.MaxAsync(m => m.ByteLength) > 2 * upload.Length);
+    }
+
+    [PostgresFact]
     public async Task AnImageOnATeamsPostCountsForTheTeam()
     {
         var (alice, bob, dave) = (await Person("alice"), await Person("bob"), await Person("dave"));

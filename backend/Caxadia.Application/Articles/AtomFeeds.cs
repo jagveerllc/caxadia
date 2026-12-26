@@ -4,6 +4,7 @@ using Caxadia.Application.Authorization;
 using Caxadia.Application.Common;
 using Caxadia.Application.Instance;
 using Caxadia.Application.Views;
+using Caxadia.Domain;
 using Jagveer.Platform.Runtime.Profiles;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -50,7 +51,8 @@ public sealed class GetAtomFeedQueryHandler(ContentAccess access, PostViews view
     }
 }
 
-/// <summary>Atom 1.0 (RFC 4287) for the reader surface. XmlWriter escapes every value; article bodies are the
+/// <summary>Atom 1.0 (RFC 4287) for the reader surface. XmlWriter escapes every value and refuses what XML can't hold, so names
+/// and bios, which come from Accounts, are cleaned first (<see cref="Rules.Clean"/>); posts are when they are written. Article bodies are the
 /// renderer's HTML (raw HTML off, link allowlist), carried as escaped text in <c>type="html"</c>.</summary>
 public static class AtomFeeds
 {
@@ -71,8 +73,8 @@ public static class AtomFeeds
             xml.WriteStartDocument();
             xml.WriteStartElement("feed", Atom);
             xml.WriteElementString("id", Atom, self);
-            xml.WriteElementString("title", Atom, author is { } t ? $"{t.Name} · {site.Name}" : site.Name);
-            if (author is { Bio: { Length: > 0 } bio }) xml.WriteElementString("subtitle", Atom, bio);
+            xml.WriteElementString("title", Atom, author is { } t ? $"{Rules.Clean(t.Name)} · {site.Name}" : site.Name);
+            if (author is { Bio: { Length: > 0 } bio }) xml.WriteElementString("subtitle", Atom, Rules.Clean(bio));
             Link(xml, "self", "application/atom+xml", self);
             Link(xml, "alternate", "text/html", home);
             xml.WriteElementString("updated", Atom, ReaderText.Iso(updated));
@@ -115,7 +117,7 @@ public static class AtomFeeds
         static void Person(XmlWriter xml, string element, string name, string uri)
         {
             xml.WriteStartElement(element, Atom);
-            xml.WriteElementString("name", Atom, name);
+            xml.WriteElementString("name", Atom, Rules.Clean(name));
             xml.WriteElementString("uri", Atom, uri);
             xml.WriteEndElement();
         }

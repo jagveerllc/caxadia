@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Caxadia.Application;
+using Caxadia.Application.Articles;
 using Caxadia.Application.Media;
 using Caxadia.Application.Posts;
 using Caxadia.Application.Profiles;
@@ -320,6 +321,13 @@ public sealed class ReaderPageTests : PostgresTest
         Assert.Equal([fixture.Nasty.Title, "Public piece"], instance.Elements(Atom + "entry").Select(e => e.Element(Atom + "title")!.Value));
         foreach (var path in new[] { "/read/research/feed.atom", "/read/nobody-here/feed.atom", "/read/A/feed.atom" })
             Assert.Equal(HttpStatusCode.NotFound, (await http.GetAsync(path)).StatusCode);
+    }
+
+    [Fact]
+    public void ANameThatXmlCannotHoldDoesNotBreakTheFeed()
+    {
+        var feed = XDocument.Parse(AtomFeeds.Feed(("alice", "Al\u0001ice", "Sea\uFFFFls"), [], new("Caxadia", PublicUrl))).Root!;
+        Assert.Equal(("Alice · Caxadia", "Seals"), (feed.Element(Atom + "title")!.Value, feed.Element(Atom + "subtitle")!.Value));
     }
 
     [PostgresFact]

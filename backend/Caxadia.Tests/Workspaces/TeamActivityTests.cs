@@ -141,6 +141,17 @@ public sealed class TeamActivityTests : PostgresTest
     }
 
     [PostgresFact]
+    public async Task AnApiKeyOfAFormerMemberWhomNobodyCanSeeHasNoName()
+    {
+        var (alice, bob, team, _) = await Research();
+        var (issued, _) = await IssueKey(bob, team.Id);
+        await social.Leave(team, bob);
+        await Decide("profile", bob.Require(), true);
+        var target = (await Activity(alice, team.Slug)).Items.Single(i => i.Action == "key.create").Target!;
+        Assert.Equal((null, new ActivityCredentialDto(issued.Id, "member", null)), (target.Profile, target.Credential));
+    }
+
+    [PostgresFact]
     public async Task CredentialsRecordWhenTheyWereIssuedAndLastUsed()
     {
         var clock = new TestClock();

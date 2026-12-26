@@ -274,4 +274,21 @@ describe('polls and events', () => {
     );
     expect(file.endsWith('END:VCALENDAR\r\n')).toBe(true);
   });
+
+  it('keeps text from adding lines to the calendar file', () => {
+    const file = calendarFile({
+      ...event({ place: 'Library\rATTENDEE:mailto:b@example.org' }),
+      id: 'p1',
+      title: 'Evening\r\nATTENDEE:mailto:a@example.org',
+      text: 'One\rATTACH:https://example.org/file\u0085\u0000',
+      link: 'https://social.example/posts/p1',
+    });
+    const lines = file.replaceAll('\r\n ', '').split(/[\r\n]+/);
+    expect(lines).toContain('SUMMARY:Evening\\nATTENDEE:mailto:a@example.org');
+    expect(lines).toContain('LOCATION:Library\\nATTENDEE:mailto:b@example.org');
+    expect(lines).toContain(
+      'DESCRIPTION:One\\nATTACH:https://example.org/file\\n\\nhttps://social.example/posts/p1'
+    );
+    expect(lines.filter((line) => /^AT/.test(line))).toEqual([]);
+  });
 });

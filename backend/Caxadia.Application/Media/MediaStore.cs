@@ -26,8 +26,10 @@ public sealed class MediaStore(ICaxadiaDbContext db, IOptions<StorageOptions> op
     /// caller's SaveChanges takes it off the queue with the row that names it. So when the save never comes (a failure, a
     /// client that went away, a process that died) the cleanup job deletes the object.
     /// </summary>
+    /// <exception cref="FileTooLargeException">The image takes more than <c>Storage:MaxFileBytes</c>.</exception>
     public async Task StoreAsync(MediaObject media, byte[] content, CancellationToken cancellationToken)
     {
+        if (content.LongLength > options.Value.MaxFileBytes) throw new FileTooLargeException(options.Value.MaxFileBytes, "The image, once it is ready to store,");
         media.ByteLength = content.LongLength;
         if (options.Value.UsesObjects)
         {

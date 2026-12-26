@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using System.IO.Compression;
 using System.Text;
 using SkiaSharp;
 
@@ -102,6 +103,24 @@ public static class TestImages
         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(0), width);
         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4), height);
         return [.. png[..8], .. Chunk("IHDR", header), .. png[33..]];
+    }
+
+    /// <summary>A PNG of random black and white pixels, one bit each. With all colors it takes several times as much.</summary>
+    public static byte[] Noise(int size)
+    {
+        var random = new Random(1);
+        var row = new byte[(size + 7) / 8 + 1];
+        using var data = new MemoryStream();
+        using (var zlib = new ZLibStream(data, CompressionLevel.Fastest, leaveOpen: true))
+        {
+            for (var y = 0; y < size; y++)
+            {
+                random.NextBytes(row);
+                row[0] = 0;   // No filter
+                zlib.Write(row);
+            }
+        }
+        return [.. Png(4, 4)[..8], .. Chunk("IHDR", [.. BigEndian((uint)size), .. BigEndian((uint)size), 1, 0, 0, 0, 0]), .. Chunk("IDAT", data.ToArray()), .. Chunk("IEND", [])];
     }
 
     /// <summary>The chunk types of a PNG, in order.</summary>

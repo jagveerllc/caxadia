@@ -21,4 +21,13 @@ public sealed class TextRulesTests
         Assert.Equal(500, new System.Globalization.StringInfo(Rules.Text(string.Concat(Enumerable.Repeat(family, 500)), 1, 500, "Body")).LengthInTextElements);
         Assert.Equal(400, Assert.Throws<RuleException>(() => Rules.Text(string.Concat(Enumerable.Repeat(family, 501)), 1, 500, "Body")).Status);
     }
+
+    [Fact]
+    public void ATextKeepsOnlyWhatCanBeShownAndOneKindOfLineEnd()
+    {
+        Assert.Equal("One\nTwo\nThree\n\nFour\tfive", Rules.Text(" One\r\nTwo\rThree\u2028\nFour\tfi\0ve\u0001\uFFFF\u009F ", 1, 500, "Body"));
+        Assert.Equal("\U0001F468\u200D\U0001F469", Rules.Clean("\U0001F468\u200D\U0001F469"));
+        Assert.Equal(400, Assert.Throws<RuleException>(() => Rules.Text("\u0001\u0002", 1, 500, "Body")).Status);   // Nothing is left
+        Assert.Null(Rules.Clean(null));
+    }
 }

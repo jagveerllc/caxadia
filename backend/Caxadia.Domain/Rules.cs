@@ -1,18 +1,31 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace Caxadia.Domain;
 
-public static class Rules
+public static partial class Rules
 {
     // max counts characters as people see them. One can take several code points (a family emoji, stacked accents), so a
     // field in a sized column also says how much it can store.
     public static string Text(string? value, int min, int max, string field, int stored = int.MaxValue)
     {
-        var text = value?.Trim() ?? "";
+        var text = Clean(value) ?? "";
         var length = new StringInfo(text).LengthInTextElements;
         if (length < min || length > max || text.EnumerateRunes().Count() > stored) throw new RuleException(400, $"{field} must contain {min}–{max} characters.");
         return text;
     }
+
+    /// <summary>
+    /// The text without spaces around it, with every line end as <c>\n</c>, and without the characters that show nothing and
+    /// that a feed or the database can't hold: control characters other than tabs, and the two that Unicode keeps out of texts.
+    /// </summary>
+    [return: NotNullIfNotNull(nameof(value))]
+    public static string? Clean(string? value) => value is null ? null : Unshowable().Replace(value.ReplaceLineEndings("\n"), "").Trim();
+
+    [GeneratedRegex(@"[\p{Cc}\uFFFE\uFFFF-[\n\t]]")]
+    private static partial Regex Unshowable();
+
     public static void Role(string kind, string role)
     {
         if (role is not ("Owner" or "Admin" or "Member" or "Viewer")) throw new RuleException(400, "Unknown member role.");

@@ -39,12 +39,14 @@ public sealed class UploadMediaCommandHandler(
         if (key is not null && await db.MediaObjects.SingleOrDefaultAsync(m => m.UploaderId == uploader && m.IdempotencyKey == key, ct) is { } existing)
             return await Replay(actor, existing, hash, ct);
 
-        // Before anything is decoded or stored. The stored copy is re-encoded, so its size may differ a little from the upload's.
+        // Before anything is decoded or stored.
         await storage.RequireFewUnattached(uploader, ct);
         var workspaceId = await db.Authors.Where(p => p.Id == uploader).Select(p => p.WorkspaceId).SingleAsync(ct);
         await storage.RequireRoom(workspaceId, command.Content.LongLength, ct);
 
         var image = await processor.ProcessAsync(command.Content, new ImageLimits(settings.MaxDimension, settings.MaxSourcePixels), ct);
+        // The copy to store is encoded again. One of few colors, or of many pictures, can take several times what was uploaded.
+        if (image.Content.LongLength > command.Content.LongLength) await storage.RequireRoom(workspaceId, image.Content.LongLength, ct);
         var media = new MediaObject
         {
             UploaderId = uploader, ContentType = image.ContentType, Width = image.Width, Height = image.Height, AltText = altText,
