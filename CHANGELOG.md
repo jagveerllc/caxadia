@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 4.11.0 (2026-12-26)
 
 - **Source code** in the footer leads to the source of exactly the release that runs. If you host Caxadia with changed code, set
   `Links:source` to yours ([settings](docs/shared-settings.md)).
