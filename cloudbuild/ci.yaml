@@ -55,7 +55,7 @@ steps:
         . cloudbuild/lib.sh
         # Docs and comments must make sense to someone who has only this repository. Migrations and released notes stay.
         wording() {
-          if grep -rnE 'CONTRACTS [A-Z][0-9]|\bD-[A-Z][0-9]|\b[Ww]ave[ -][0-9]|sibling product|jzingh98/packages' . \
+          if grep -rnE 'CONTRACTS [A-Z][0-9]|\bD-[A-Z][0-9]|\b[Ww]ave[ -][0-9]|sibling product|jagveerllc/packages' . \
               --include='*.'{cs,ts,css,md,yaml,yml,tpl,sh,mjs} --exclude=CHANGELOG.md --exclude=ci.yaml \
               --exclude-dir={Migrations,node_modules,.git,.cb}; then
             cb_log "these lines name a plan, a review or a private repository: say what the code does instead"

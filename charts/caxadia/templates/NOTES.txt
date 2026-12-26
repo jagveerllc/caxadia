@@ -4,4 +4,4 @@ Instance: {{ .Values.config.instance.visibility }}
 Chat: {{ .Values.config.ai.provider }}
 Media storage: {{ .Values.config.storage.provider }}
 
-Documentation: https://github.com/jzingh98/caxadia/tree/main/docs
+Documentation: https://github.com/jagveerllc/caxadia/tree/main/docs

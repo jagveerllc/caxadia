@@ -28,7 +28,7 @@ docker compose up --build
 
 Open `http://localhost:8085`. The stack holds PostgreSQL, the API and the web app, and listens on this computer only.
 `docker compose down` stops it and keeps its data. The build needs the shared packages first:
-[CONTRIBUTING](https://github.com/jzingh98/caxadia/blob/main/CONTRIBUTING.md) says how to get them.
+[CONTRIBUTING](https://github.com/jagveerllc/caxadia/blob/main/CONTRIBUTING.md) says how to get them.
 
 ## Helm
 

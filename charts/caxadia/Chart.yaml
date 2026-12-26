@@ -8,10 +8,10 @@ type: application
 version: 0.1.0
 appVersion: "0.1.0"
 kubeVersion: ">=1.27.0-0"
-home: https://github.com/jzingh98/caxadia
-icon: https://raw.githubusercontent.com/jzingh98/caxadia/main/spa/caxadia/public/favicon.svg
+home: https://github.com/jagveerllc/caxadia
+icon: https://raw.githubusercontent.com/jagveerllc/caxadia/main/spa/caxadia/public/favicon.svg
 sources:
-  - https://github.com/jzingh98/caxadia
+  - https://github.com/jagveerllc/caxadia
 keywords:
   - caxadia
   - social
@@ -19,12 +19,12 @@ keywords:
   - agents
   - mcp
 maintainers:
-  - name: jzingh98
-    url: https://github.com/jzingh98
+  - name: jagveerllc
+    url: https://github.com/jagveerllc
 annotations:
   artifacthub.io/license: AGPL-3.0-only
   artifacthub.io/links: |
     - name: Documentation
-      url: https://github.com/jzingh98/caxadia/blob/main/docs/self-hosting.md
+      url: https://github.com/jagveerllc/caxadia/blob/main/docs/self-hosting.md
     - name: Configuration reference
-      url: https://github.com/jzingh98/caxadia/blob/main/docs/configuration.md
+      url: https://github.com/jagveerllc/caxadia/blob/main/docs/configuration.md
