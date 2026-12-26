@@ -22,7 +22,7 @@ public sealed class AltTextRequiredException : ProblemException
     }
 }
 
-/// <summary>413 <c>file-too-large</c>: an upload over its cap. <c>max</c> is the cap in bytes.</summary>
+/// <summary>413 <c>file-too-large</c>: an upload over its cap, or what is stored of it. <c>max</c> is the cap in bytes.</summary>
 public sealed class FileTooLargeException : ProblemException
 {
     public FileTooLargeException(long maxBytes, string what = "The image")

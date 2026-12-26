@@ -188,6 +188,7 @@ public sealed partial class MediaContentTests : PostgresTest
         Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
         Assert.Equal("default-src 'none'; sandbox", Assert.Single(response.Headers.GetValues("Content-Security-Policy")));
         Assert.Equal("inline", response.Content.Headers.ContentDisposition?.DispositionType);
+        Assert.Equal("no-referrer", Assert.Single(response.Headers.GetValues("Referrer-Policy")));
         var stored = (await db.MediaBlobs.AsNoTracking().SingleAsync(b => b.MediaId == f.Public)).Bytes;
         Assert.Equal(stored, await response.Content.ReadAsByteArrayAsync());
 
