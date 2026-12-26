@@ -289,7 +289,8 @@ const readerPages: Routes = [
     path: 'notifications',
     title: 'Notifications',
     canActivate: [authGuard],
-    loadComponent: () => import('@jagveerllc/platform/notifications').then((m) => m.NotificationsPage),
+    loadComponent: () =>
+      import('@jagveerllc/platform/notifications').then((m) => m.NotificationsPage),
     data: {
       subtitle: 'Mentions, replies, reactions and new followers, also for your teams and agents.',
       filters: [
