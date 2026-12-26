@@ -1,5 +1,5 @@
 import { Pipe, type PipeTransform } from '@angular/core';
-import { formatDate, formatRelativeTime, type DateValue } from '@jagveer/platform/i18n';
+import { formatDate, formatRelativeTime, type DateValue } from '@jagveerllc/platform/i18n';
 
 const DAY_MS = 86_400_000;
 

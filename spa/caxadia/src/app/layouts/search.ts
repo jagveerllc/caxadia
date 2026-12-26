@@ -4,8 +4,8 @@ import {
   type PaletteItem,
   type PaletteSource,
   rankBy,
-} from '@jagveer/platform/palette';
-import { profileName } from '@jagveer/platform/profiles';
+} from '@jagveerllc/platform/palette';
+import { profileName } from '@jagveerllc/platform/profiles';
 import type { Feed, Post, Profile, Space } from '@/api/types';
 import { Api } from '@/core/api';
 import { PageFields } from '@/core/page-fields';

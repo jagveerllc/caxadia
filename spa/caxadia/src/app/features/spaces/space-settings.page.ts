@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { errorMessage } from '@jagveer/platform/http';
-import { Announcer, ConfirmService } from '@jagveer/platform/ui';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { Announcer, ConfirmService } from '@jagveerllc/platform/ui';
 import { Router } from '@angular/router';
 import { Api } from '@/core/api';
 import type { Space } from '@/api/types';

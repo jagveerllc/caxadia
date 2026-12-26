@@ -1,5 +1,5 @@
 import { Component, effect, inject, untracked } from '@angular/core';
-import { LoadMore, pagedList } from '@jagveer/platform/lists';
+import { LoadMore, pagedList } from '@jagveerllc/platform/lists';
 import { Api } from '@/core/api';
 import { Composer, PostCard } from '@/features/posts';
 import { MutedPost } from '@/features/tags/muted-post';

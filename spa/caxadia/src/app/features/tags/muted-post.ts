@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import type { Post } from '@/api/types';
-import { profileName } from '@jagveer/platform/profiles';
+import { profileName } from '@jagveerllc/platform/profiles';
 import { ProfileNamePipe } from '@/core/profiles';
 
 /** How a muted value reads in a sentence: a tag as it is, a word or phrase in quotes. */

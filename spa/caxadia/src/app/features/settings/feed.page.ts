@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { SettingSelect, SettingSwitch } from '@jagveer/platform/settings';
+import { SettingSelect, SettingSwitch } from '@jagveerllc/platform/settings';
 import { APP_CONFIG } from '@/core/config';
 import { DESCRIBE_IMAGES, EXPLORE_REPLIES, FEED_AUTHORS } from '@/core/preferences';
 import { WorkspaceService } from '@/core/workspaces';

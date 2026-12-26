@@ -1,9 +1,9 @@
 import { Component, computed, inject, input, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ChannelCard, type ChannelEvent } from '@jagveer/platform/channels';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
-import { errorMessage } from '@jagveer/platform/http';
-import { Announcer } from '@jagveer/platform/ui';
+import { ChannelCard, type ChannelEvent } from '@jagveerllc/platform/channels';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { Announcer } from '@jagveerllc/platform/ui';
 import { Api, workspacePath } from '@/core/api';
 import { Session } from '@/core/session';
 import { WorkspaceService } from '@/core/workspaces';

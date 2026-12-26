@@ -1,9 +1,9 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { errorMessage } from '@jagveer/platform/http';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
-import { LoadMore, pagedList, type Page } from '@jagveer/platform/lists';
-import { Announcer } from '@jagveer/platform/ui';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
+import { LoadMore, pagedList, type Page } from '@jagveerllc/platform/lists';
+import { Announcer } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
 import { ProfileLinkPipe, ProfileNamePipe } from '@/core/profiles';

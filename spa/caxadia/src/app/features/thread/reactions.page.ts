@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Api } from '@/core/api';
-import { pagedList, LoadMore } from '@jagveer/platform/lists';
+import { pagedList, LoadMore } from '@jagveerllc/platform/lists';
 import { PostCard } from '@/features/posts';
 import { PeopleList } from '@/features/profile/people-list';
 import { MutedPost } from '@/features/tags/muted-post';

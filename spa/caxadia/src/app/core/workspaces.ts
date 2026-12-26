@@ -1,5 +1,5 @@
 import { Injectable, computed } from '@angular/core';
-import { Workspaces } from '@jagveer/platform/shell';
+import { Workspaces } from '@jagveerllc/platform/shell';
 import type { Workspace } from '@/api/types';
 
 /**

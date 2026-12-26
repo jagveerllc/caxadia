@@ -13,11 +13,11 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Icon } from '@/shared/components/icon';
 import { APP_CONFIG } from '@/core/config';
-import { formatDate } from '@jagveer/platform/i18n';
-import { Announcer } from '@jagveer/platform/ui';
+import { formatDate } from '@jagveerllc/platform/i18n';
+import { Announcer } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
-import { errorMessage } from '@jagveer/platform/http';
+import { errorMessage } from '@jagveerllc/platform/http';
 import { WorkspaceService } from '@/core/workspaces';
 import { SignInPrompt } from '@/features/auth/sign-in-prompt';
 import type { Post, PostSpace, Workspace } from '@/api/types';
@@ -27,7 +27,7 @@ import { ComposerDraft, PostDrafts } from './post-drafts';
 import { PostFields } from './post-fields';
 import { QuoteEmbed } from './quote-embed';
 import { ScheduleDialog } from './schedule-dialog';
-import { ProfilePicture } from '@jagveer/platform/profiles';
+import { ProfilePicture } from '@jagveerllc/platform/profiles';
 
 @Component({
   selector: 'app-composer',

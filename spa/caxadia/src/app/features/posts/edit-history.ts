@@ -1,8 +1,8 @@
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
 import { Api } from '@/core/api';
-import { errorMessage } from '@jagveer/platform/http';
-import { Dialog } from '@jagveer/platform/ui';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { Dialog } from '@jagveerllc/platform/ui';
 import type { Post, PostVersion } from '@/api/types';
 import { PostText } from './post-text';
 import { ProfileNamePipe } from '@/core/profiles';

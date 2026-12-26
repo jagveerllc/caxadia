@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { AuthService } from '@jagveer/platform/auth';
-import { errorMessage, problemCode } from '@jagveer/platform/http';
+import { AuthService } from '@jagveerllc/platform/auth';
+import { errorMessage, problemCode } from '@jagveerllc/platform/http';
 import type { Me } from '@/api/types';
 import { onAccountChange } from './account-change';
 import { Api } from './api';

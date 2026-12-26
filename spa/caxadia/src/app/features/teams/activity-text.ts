@@ -1,4 +1,4 @@
-import { profileName } from '@jagveer/platform/profiles';
+import { profileName } from '@jagveerllc/platform/profiles';
 import type { ActivityEntry, ActivityPost, Profile } from '@/api/types';
 import { profileLink } from '@/core/profiles';
 

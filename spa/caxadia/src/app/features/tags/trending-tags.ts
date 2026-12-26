@@ -2,7 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
-import { errorMessage } from '@jagveer/platform/http';
+import { errorMessage } from '@jagveerllc/platform/http';
 import type { TrendingTag } from '@/api/types';
 
 function count(value: number, one: string, many: string): string {

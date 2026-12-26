@@ -1,7 +1,7 @@
 import { Component, inject, input, output, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Announcer } from '@jagveer/platform/ui';
-import { errorMessage } from '@jagveer/platform/http';
+import { Announcer } from '@jagveerllc/platform/ui';
+import { errorMessage } from '@jagveerllc/platform/http';
 import { Api } from '@/core/api';
 import { PostCard } from '@/features/posts';
 import type { Post } from '@/api/types';

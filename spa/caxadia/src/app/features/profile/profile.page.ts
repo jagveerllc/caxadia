@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProfileHeader } from '@jagveer/platform/profiles';
+import { ProfileHeader } from '@jagveerllc/platform/profiles';
 import { Icon } from '@/shared/components/icon';
 import { PROFILE_TABS, type ProfileTab, ProfileWork } from './profile-work';
 

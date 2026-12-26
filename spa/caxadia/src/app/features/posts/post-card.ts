@@ -12,14 +12,14 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { ActionDisclosureDirective } from '@/shared/directives/action-disclosure.directive';
 import { Icon } from '@/shared/components/icon';
-import { HiddenNotice, ReportDialogComponent } from '@jagveer/platform/accounts';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
-import { Announcer, ToastService } from '@jagveer/platform/ui';
+import { HiddenNotice, ReportDialogComponent } from '@jagveerllc/platform/accounts';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
+import { Announcer, ToastService } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import { PageFields } from '@/core/page-fields';
 import { Session } from '@/core/session';
 import { WorkspaceService } from '@/core/workspaces';
-import { errorMessage } from '@jagveer/platform/http';
+import { errorMessage } from '@jagveerllc/platform/http';
 import { MediaGrid } from '@/features/media';
 import type { Post } from '@/api/types';
 import { CountRead } from './count-read';

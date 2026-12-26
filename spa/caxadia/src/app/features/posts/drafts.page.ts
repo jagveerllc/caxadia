@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LoadMore, pagedList } from '@jagveer/platform/lists';
-import { ToastService } from '@jagveer/platform/ui';
+import { LoadMore, pagedList } from '@jagveerllc/platform/lists';
+import { ToastService } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import { Icon } from '@/shared/components/icon';
 import type { Feed, Post } from '@/api/types';

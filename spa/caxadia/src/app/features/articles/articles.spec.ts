@@ -5,8 +5,8 @@ import { ActivatedRoute, ParamMap, Router, convertToParamMap } from '@angular/ro
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DeviceDrafts } from '@jagveer/platform/auth';
-import { ShareButton } from '@jagveer/platform/ui';
+import { DeviceDrafts } from '@jagveerllc/platform/auth';
+import { ShareButton } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
 import { WorkspaceService } from '@/core/workspaces';

@@ -1,8 +1,8 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { formatDate } from '@jagveer/platform/i18n';
-import { profileName } from '@jagveer/platform/profiles';
-import { saveBlob } from '@jagveer/platform/ui';
+import { formatDate } from '@jagveerllc/platform/i18n';
+import { profileName } from '@jagveerllc/platform/profiles';
+import { saveBlob } from '@jagveerllc/platform/ui';
 import { Icon } from '@/shared/components/icon';
 import type { PlannedEvent, Post } from '@/api/types';
 import { calendarFile } from './calendar-file';

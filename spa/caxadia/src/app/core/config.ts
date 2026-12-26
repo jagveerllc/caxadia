@@ -1,5 +1,5 @@
-import { platformConfigToken } from '@jagveer/platform/config';
-import type { AiModel } from '@jagveer/platform/shell';
+import { platformConfigToken } from '@jagveerllc/platform/config';
+import type { AiModel } from '@jagveerllc/platform/shell';
 
 /** Caxadia's own part of `GET /api/config` (docs/configuration.md). */
 export interface Settings {

@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { errorMessage, isNotFound } from '@jagveer/platform/http';
+import { errorMessage, isNotFound } from '@jagveerllc/platform/http';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
 import type { Space } from '@/api/types';

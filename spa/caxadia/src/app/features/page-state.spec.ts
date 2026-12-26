@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Data, ParamMap, Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ConfirmService, UnsavedChanges } from '@jagveer/platform/ui';
+import { ConfirmService, UnsavedChanges } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
 import { WorkspaceService } from '@/core/workspaces';

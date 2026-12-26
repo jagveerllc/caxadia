@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { LoadMore, pagedList } from '@jagveer/platform/lists';
+import { LoadMore, pagedList } from '@jagveerllc/platform/lists';
 import { Api } from '@/core/api';
 import { WorkspaceService } from '@/core/workspaces';
 import { Composer, PostCard } from '@/features/posts';

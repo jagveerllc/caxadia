@@ -12,7 +12,7 @@ import {
   viewChildren,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Announcer } from '@jagveer/platform/ui';
+import { Announcer } from '@jagveerllc/platform/ui';
 import { APP_CONFIG } from '@/core/config';
 import { MediaAttach } from '@/features/media';
 import { Icon } from '@/shared/components/icon';

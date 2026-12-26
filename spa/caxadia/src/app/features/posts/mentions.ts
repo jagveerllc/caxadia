@@ -8,8 +8,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ProfilePicture } from '@jagveer/platform/profiles';
-import { Announcer } from '@jagveer/platform/ui';
+import { ProfilePicture } from '@jagveerllc/platform/profiles';
+import { Announcer } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import { ProfileHandlePipe, ProfileNamePipe } from '@/core/profiles';
 import type { Profile } from '@/api/types';

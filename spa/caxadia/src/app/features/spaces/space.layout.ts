@@ -8,8 +8,8 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
-import { Announcer, ConfirmService } from '@jagveer/platform/ui';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
+import { Announcer, ConfirmService } from '@jagveerllc/platform/ui';
 import { filter } from 'rxjs';
 import { Session } from '@/core/session';
 import { takeInvite } from '@/core/space-invite';

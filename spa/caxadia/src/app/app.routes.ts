@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateChildFn, CanActivateFn, ResolveFn, Router, Routes } from '@angular/router';
-import { authGuard, signedInMatch, signInRedirect } from '@jagveer/platform/auth';
-import { filesPage, settingsPages, workspaceSettingsPages } from '@jagveer/platform/settings';
+import { authGuard, signedInMatch, signInRedirect } from '@jagveerllc/platform/auth';
+import { filesPage, settingsPages, workspaceSettingsPages } from '@jagveerllc/platform/settings';
 import {
   RoutePolicy,
   WorkspaceHomePage,
@@ -10,8 +10,8 @@ import {
   signInRoutes,
   workspaceGuard,
   workspaceHomeGuard,
-} from '@jagveer/platform/shell';
-import { unsavedChangesGuard } from '@jagveer/platform/ui';
+} from '@jagveerllc/platform/shell';
+import { unsavedChangesGuard } from '@jagveerllc/platform/ui';
 import { APP_CONFIG } from '@/core/config';
 import { rememberInvite } from '@/core/space-invite';
 import { WorkspaceService } from '@/core/workspaces';
@@ -289,7 +289,7 @@ const readerPages: Routes = [
     path: 'notifications',
     title: 'Notifications',
     canActivate: [authGuard],
-    loadComponent: () => import('@jagveer/platform/notifications').then((m) => m.NotificationsPage),
+    loadComponent: () => import('@jagveerllc/platform/notifications').then((m) => m.NotificationsPage),
     data: {
       subtitle: 'Mentions, replies, reactions and new followers, also for your teams and agents.',
       filters: [
@@ -308,7 +308,7 @@ const readerPages: Routes = [
       title: 'Notifications',
       canActivate: [authGuard],
       loadComponent: () =>
-        import('@jagveer/platform/notifications').then((m) => m.NotificationSettings),
+        import('@jagveerllc/platform/notifications').then((m) => m.NotificationSettings),
       data: { choices: true },
     },
     {

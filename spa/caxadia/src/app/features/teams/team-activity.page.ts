@@ -1,17 +1,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Api, workspacePath } from '@/core/api';
-import { errorMessage } from '@jagveer/platform/http';
+import { errorMessage } from '@jagveerllc/platform/http';
 import { WorkspaceService } from '@/core/workspaces';
-import { LoadMore, pagedList } from '@jagveer/platform/lists';
+import { LoadMore, pagedList } from '@jagveerllc/platform/lists';
 import { ProfileLabel } from '@/features/posts';
 import { Icon } from '@/shared/components/icon';
 import type { ActivityEntry, ActivityPage, Profile, WorkspaceDetail } from '@/api/types';
 import { activitySegments, viaText } from './activity-text';
-import { profileName } from '@jagveer/platform/profiles';
+import { profileName } from '@jagveerllc/platform/profiles';
 import { ProfileLinkPipe, fullName } from '@/core/profiles';
 import { PictureLink } from '@/shared/components/picture-link';
 

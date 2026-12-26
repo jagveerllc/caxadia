@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
-import { errorMessage } from '@jagveer/platform/http';
-import { Announcer } from '@jagveer/platform/ui';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { Announcer } from '@jagveerllc/platform/ui';
 import { Api, workspacePath } from '@/core/api';
 import { WorkspaceService } from '@/core/workspaces';
 import type { Workspace } from '@/api/types';

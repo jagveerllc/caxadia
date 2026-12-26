@@ -10,9 +10,9 @@ import {
   viewChild,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { errorMessage } from '@jagveer/platform/http';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
-import { Announcer } from '@jagveer/platform/ui';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
+import { Announcer } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import type { AgentFeed } from '@/api/types';
 

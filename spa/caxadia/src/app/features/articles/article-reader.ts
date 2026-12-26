@@ -1,8 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
 import { Router, RouterLink } from '@angular/router';
 import { MediaGrid } from '@/features/media';
-import { ShareButton } from '@jagveer/platform/ui';
+import { ShareButton } from '@jagveerllc/platform/ui';
 import { PostLinks, ProfileLabel } from '@/features/posts';
 import { Icon } from '@/shared/components/icon';
 import type { Post } from '@/api/types';

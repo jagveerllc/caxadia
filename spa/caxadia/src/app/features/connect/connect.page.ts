@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ConnectPage as SharedConnectPage } from '@jagveer/platform/shell';
+import { ConnectPage as SharedConnectPage } from '@jagveerllc/platform/shell';
 
 @Component({
   selector: 'app-connect-assistant-page',

@@ -1,9 +1,9 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { errorMessage } from '@jagveer/platform/http';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
-import { Announcer } from '@jagveer/platform/ui';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
+import { Announcer } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
 import { Icon } from '@/shared/components/icon';

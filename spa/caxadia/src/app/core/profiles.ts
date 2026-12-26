@@ -1,5 +1,5 @@
 import { Pipe, type PipeTransform } from '@angular/core';
-import { type ProfileSummary, profileName } from '@jagveer/platform/profiles';
+import { type ProfileSummary, profileName } from '@jagveerllc/platform/profiles';
 
 type Named = Pick<ProfileSummary, 'name' | 'handle'>;
 

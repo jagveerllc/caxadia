@@ -33,7 +33,6 @@ tools/                   load-test data and driver (docs/performance.md)
 ## Commands
 
 ```bash
-python3 -I cloudbuild/packages.py            # the shared packages: before npm ci, a restore or an image build (hourly)
 docker compose -f compose.yaml -f test/e2e/compose.e2e.yaml up -d --wait postgres accounts    # :5437 and a stand-in for Accounts,
                                              # which is in the app's node_modules
 ASPNETCORE_ENVIRONMENT=Development dotnet run --project backend/Caxadia.Api --no-launch-profile --urls http://127.0.0.1:5085
@@ -44,7 +43,7 @@ CAXADIA_TEST_POSTGRES='Host=localhost;Port=5437;Database=caxadia;Username=caxadi
 (cd test/e2e && npm ci && npm run test:interactions)     # axe on every page in both themes, after the build above
 backend/scripts/add-migration.sh <PascalCaseName>        # one per change; backend/scripts/check-migrations.sh checks
 charts/caxadia/ci/template-assertions.sh                 # and helm lint --strict for each charts/caxadia/ci/*-values.yaml
-NPMRC="$HOME/.npmrc" test/e2e/run.sh private             # the end-to-end suite on its own stack; also: public
+test/e2e/run.sh private                                  # the end-to-end suite on its own stack; also: public
 ```
 
 `./test.sh` runs the backend and app checks together.
@@ -92,8 +91,8 @@ NPMRC="$HOME/.npmrc" test/e2e/run.sh private             # the end-to-end suite 
 
 - Standalone components, signals, `@if` and `@for`, imports through `@/`. Runtime settings come from `/api/config`,
   nothing at build time.
-- Tokens and controls come from `@jagveer/design`. The page frame, sign-in, API keys, the assistant page and other shared
-  behaviour come from `@jagveer/platform`.
+- Tokens and controls come from `@jagveerllc/design`. The page frame, sign-in, API keys, the assistant page and other shared
+  behaviour come from `@jagveerllc/platform`.
 - `social.css` is in the `components` layer, so the design package's utilities win over it.
 - Every page works on the light and the dark theme, with a keyboard and at 320 px, and passes axe:
   - a route has a `title`; the layout moves focus and announces the page, so pages don't;
@@ -107,7 +106,7 @@ NPMRC="$HOME/.npmrc" test/e2e/run.sh private             # the end-to-end suite 
 - **Shared code** is in the shared packages' repository: design, Angular and .NET packages, and the originals of the build
   scripts, lint rules, image digests and `docs/shared-settings.md` that are copied here. A file that says it is a copy is never
   edited here. What another app needs too is changed and released there first; its `docs/standards.md` says what belongs there
-  and how to upgrade. Never commit a package archive or a `resolved` address for `@jagveer/*`.
+  and how to upgrade.
 - Merge to `main` only after the checks above: every push there runs CI and publishes images.
 - A new CI check goes into `cloudbuild/ci.yaml` as a `cb_check`. Images are pinned by digest, `$` in a step is `$$`, and
   a script that calls a published port runs through `cb_host_run`.

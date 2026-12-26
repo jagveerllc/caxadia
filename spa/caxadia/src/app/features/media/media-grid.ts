@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, signal, untracked } from '@angular/core';
-import { Dialog } from '@jagveer/platform/ui';
-import { AuthService } from '@jagveer/platform/auth';
+import { Dialog } from '@jagveerllc/platform/ui';
+import { AuthService } from '@jagveerllc/platform/auth';
 import { Api } from '@/core/api';
 import type { Media, PostDetail } from '@/api/types';
 

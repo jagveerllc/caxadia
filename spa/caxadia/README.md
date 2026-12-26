@@ -9,7 +9,7 @@ starts it with the API and a stand-in for Accounts, on http://localhost:4205. Th
 
 - **The shared packages bring the frame**: startup from `/api/config`, sign-in, the app bar with the workspace switcher and
   account menu, errors, toasts, dialogs, unsent text, reports, `/settings/api-keys` and `/connect`. They are
-  `@jagveer/design` and `@jagveer/platform`, and changes to them are made and released in their own repository.
+  `@jagveerllc/design` and `@jagveerllc/platform`, and changes to them are made and released in their own repository.
 - **A workspace is who you publish as.** Your Personal workspace is you, a Team's is the Team. Switching opens that
   workspace's Home (`/w/:slug`). The feeds are the same in all of them.
 - **On a private instance** every page needs a sign-in. On a public one anyone can read feeds, threads, profiles and articles.

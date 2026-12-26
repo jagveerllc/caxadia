@@ -2,7 +2,7 @@ import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DeviceDrafts } from '@jagveer/platform/auth';
+import { DeviceDrafts } from '@jagveerllc/platform/auth';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
 import {

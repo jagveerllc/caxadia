@@ -14,9 +14,6 @@
 
 substitutions:
   _REGISTRY: ""
-  _NPM_REGISTRY: ""
-  _NUGET_REPOSITORY: ""
-  _PACKAGE_READER: ""
   _CI_REPORTS: ""
   _CONNECTION: ""
   _TEST_COMMIT: ""
@@ -31,9 +28,6 @@ options:
     - LOCATION=$LOCATION
     - COMMIT_SHA=$COMMIT_SHA
     - REGISTRY=$_REGISTRY
-    - NPM_REGISTRY=$_NPM_REGISTRY
-    - NUGET_REPOSITORY=$_NUGET_REPOSITORY
-    - PACKAGE_READER=$_PACKAGE_READER
     - CI_REPORTS=$_CI_REPORTS
     - CONNECTION=$_CONNECTION
     - REPO_NAME=$REPO_NAME
@@ -44,10 +38,10 @@ options:
 timeout: 2700s
 
 steps:
-  # The checks of the source files come before anything writes to the checkout. Then the locked shared packages, and the
+  # The checks of the source files come before anything writes to the checkout. Then the
   # services of the backend's tests, which create and drop their own databases and buckets.
   - id: scripts
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
     entrypoint: bash
     args:
       - -c
@@ -66,7 +60,6 @@ steps:
         cb_check lint cb_lint
         cb_check secrets cb_secrets
         cb_check wording wording
-        python3 -I cloudbuild/packages.py
         cb_postgres
         docker run -d --name ci-minio --network cloudbuild --tmpfs /data:mode=1777 \
           -e MINIO_ROOT_USER=minioadmin -e MINIO_ROOT_PASSWORD=minioadmin \
@@ -74,7 +67,7 @@ steps:
 
   - id: backend
     waitFor: [scripts]
-    name: mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e
+    name: mcr.microsoft.com/dotnet/sdk:10.0@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60
     entrypoint: bash
     env:
       - CAXADIA_TEST_POSTGRES=Host=ci-postgres;Port=5432;Username=postgres;Password=postgres
@@ -125,14 +118,14 @@ steps:
 
   - id: chart
     waitFor: [scripts]
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
     entrypoint: bash
     args: ["-c", ". cloudbuild/lib.sh && cb_check chart cb_charts"]
 
   # Loaded into the build's Docker as the compose file's caxadia-<component>:local.
   - id: images
     waitFor: [scripts]
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
     entrypoint: bash
     args: ["-c", ". cloudbuild/lib.sh && cb_check images cb_build_images load"]
 
@@ -140,7 +133,7 @@ steps:
   # the frontend step installed. The interactions run on the web bundle of the image alone.
   - id: stack
     waitFor: [images, frontend]
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
     entrypoint: bash
     env:
       - COMPOSE_PROJECT_NAME=caxadia-ci
@@ -176,7 +169,7 @@ steps:
   # Test results, whatever the checks found.
   - id: reports
     waitFor: [backend, frontend, chart, stack]
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
     entrypoint: bash
     args:
       - -c
@@ -186,6 +179,6 @@ steps:
         cb_upload_reports test/e2e/playwright-report
 
   - id: ci-verified
-    name: gcr.io/cloud-builders/docker:20.10.24@sha256:437b6f5371dbf48293e0c5188fb2fe2a3ac2413359b643dcff6d24c099dc7dc6
+    name: gcr.io/cloud-builders/docker:20.10.24@sha256:0141d23845dcca94e67dad1edc3dab4feed7f880e55d10e5acf93545c5889fb0
     entrypoint: bash
     args: ["-c", ". cloudbuild/lib.sh && cb_verify_ci lint secrets wording backend seed frontend chart images stack interactions"]

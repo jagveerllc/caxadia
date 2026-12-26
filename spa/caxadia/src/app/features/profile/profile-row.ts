@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProfilePicture } from '@jagveer/platform/profiles';
+import { ProfilePicture } from '@jagveerllc/platform/profiles';
 import { ProfileHandlePipe, ProfileLinkPipe } from '@/core/profiles';
 import { ProfileLabel } from '@/features/posts';
 import type { Profile } from '@/api/types';

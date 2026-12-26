@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { errorMessage, problemLinks } from '@jagveer/platform/http';
+import { errorMessage, problemLinks } from '@jagveerllc/platform/http';
 import type { ChatAction } from '@/api/types';
 import { Api } from '@/core/api';
 import { WorkspaceService } from '@/core/workspaces';

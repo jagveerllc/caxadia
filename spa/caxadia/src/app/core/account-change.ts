@@ -1,5 +1,5 @@
 import { effect, inject, untracked } from '@angular/core';
-import { AuthService } from '@jagveer/platform/auth';
+import { AuthService } from '@jagveerllc/platform/auth';
 
 /**
  * Public instances can stay open through sign-out and account changes. Invalidate

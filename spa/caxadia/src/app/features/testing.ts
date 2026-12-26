@@ -12,13 +12,13 @@ import {
   provideEnvironmentInitializer,
   signal,
 } from '@angular/core';
-import { Workspaces } from '@jagveer/platform/shell';
+import { Workspaces } from '@jagveerllc/platform/shell';
 import {
   StubAuthProvider,
   type TestSettings,
   provideTestApp,
   testWorkspace as sharedTestWorkspace,
-} from '@jagveer/platform/testing';
+} from '@jagveerllc/platform/testing';
 import { vi } from 'vitest';
 import type { Me, Post, Profile, Workspace } from '@/api/types';
 import type { Settings } from '@/core/config';

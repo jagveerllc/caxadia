@@ -5,8 +5,8 @@ import {
   type ApiKeyPermission,
   type ApiKeySource,
   ApiKeysComponent,
-} from '@jagveer/platform/accounts';
-import { errorMessage } from '@jagveer/platform/http';
+} from '@jagveerllc/platform/accounts';
+import { errorMessage } from '@jagveerllc/platform/http';
 import { Api, workspacePath } from '@/core/api';
 import { WorkspaceService } from '@/core/workspaces';
 import type { WorkspaceDetail } from '@/api/types';

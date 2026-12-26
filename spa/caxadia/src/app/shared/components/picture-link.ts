@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProfilePicture, type ProfileSummary } from '@jagveer/platform/profiles';
+import { ProfilePicture, type ProfileSummary } from '@jagveerllc/platform/profiles';
 import { ProfileLinkPipe, ProfileNamePipe } from '@/core/profiles';
 
 /** Someone's picture beside what they did, which opens their page. `size` is a class, such as `size-10`. */

@@ -6,8 +6,8 @@ import { describe, expect, it, vi } from 'vitest';
 import type { Me } from '@/api/types';
 import { Session } from '@/core/session';
 import { WorkspaceService } from '@/core/workspaces';
-import { Notifications } from '@jagveer/platform/notifications';
-import { SingleKeys } from '@jagveer/platform/palette';
+import { Notifications } from '@jagveerllc/platform/notifications';
+import { SingleKeys } from '@jagveerllc/platform/palette';
 import {
   type PageTestingOptions,
   personalWorkspace,

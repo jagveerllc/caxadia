@@ -2,16 +2,16 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import type { AssistantTurn } from '@jagveer/platform/assistant';
+import type { AssistantTurn } from '@jagveerllc/platform/assistant';
 import {
   EventStreams,
   errorMessage,
   inlineErrors,
   isNotFound,
   problemLinks,
-} from '@jagveer/platform/http';
-import { pagedList } from '@jagveer/platform/lists';
-import { AiModelChoice } from '@jagveer/platform/shell';
+} from '@jagveerllc/platform/http';
+import { pagedList } from '@jagveerllc/platform/lists';
+import { AiModelChoice } from '@jagveerllc/platform/shell';
 import type { Subscription } from 'rxjs';
 import type {
   ChatAction,

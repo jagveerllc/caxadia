@@ -8,7 +8,7 @@ From the repository root, with Docker and Node.js 22.22.3+ (22.x) or 24.15+ (24.
 ([CONTRIBUTING](../../CONTRIBUTING.md#development-setup)):
 
 ```bash
-(cd spa/caxadia && npm ci)                    # the stand-in is in @jagveer/platform
+(cd spa/caxadia && npm ci)                    # the stand-in is in @jagveerllc/platform
 test/e2e/run.sh private                       # or public; further arguments go to playwright test
 E2E_KEEP=1 test/e2e/run.sh private            # keeps the stack, to run specs again:
 cd test/e2e && E2E_VARIANT=private APP=http://localhost:17970 ACCOUNTS=http://localhost:17972 npx playwright test --project=private

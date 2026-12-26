@@ -1,6 +1,6 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { Session } from '@/core/session';
-import { errorMessage } from '@jagveer/platform/http';
+import { errorMessage } from '@jagveerllc/platform/http';
 
 /**
  * In place of something only a signed-in person can use: a way to sign in or, when they are signed

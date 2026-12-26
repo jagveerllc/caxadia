@@ -5,19 +5,19 @@ import { APP_CONFIG } from '@/core/config';
 import { FormsModule } from '@angular/forms';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
-import { errorMessage } from '@jagveer/platform/http';
+import { errorMessage } from '@jagveerllc/platform/http';
 import { onAccountChange } from '@/core/account-change';
 import { WorkspaceService } from '@/core/workspaces';
-import { LoadMore, pagedList } from '@jagveer/platform/lists';
+import { LoadMore, pagedList } from '@jagveerllc/platform/lists';
 import { SignInPrompt } from '@/features/auth/sign-in-prompt';
 import { DraftComments, Mentions, PostCard } from '@/features/posts';
 import { postingAsLabel, publishRefusal } from '@/features/posts/posting-as';
 import { ScheduleDialog } from '@/features/posts/schedule-dialog';
 import { AttachmentBuffer, MediaAttach } from '@/features/media';
 import { MutedPost } from '@/features/tags/muted-post';
-import { DeviceDrafts } from '@jagveer/platform/auth';
-import { RegionDatePipe, formatDate } from '@jagveer/platform/i18n';
-import { ConfirmDialogComponent, trackUnsavedChanges } from '@jagveer/platform/ui';
+import { DeviceDrafts } from '@jagveerllc/platform/auth';
+import { RegionDatePipe, formatDate } from '@jagveerllc/platform/i18n';
+import { ConfirmDialogComponent, trackUnsavedChanges } from '@jagveerllc/platform/ui';
 import { Icon } from '@/shared/components/icon';
 import type {
   ArticleRevision,

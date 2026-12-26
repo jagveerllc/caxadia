@@ -1,7 +1,7 @@
 import { Component, inject, input, linkedSignal, signal } from '@angular/core';
-import { errorMessage } from '@jagveer/platform/http';
-import { profileName } from '@jagveer/platform/profiles';
-import { Announcer } from '@jagveer/platform/ui';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { profileName } from '@jagveerllc/platform/profiles';
+import { Announcer } from '@jagveerllc/platform/ui';
 import type { Profile } from '@/api/types';
 import { Api } from '@/core/api';
 

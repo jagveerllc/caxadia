@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { LoadMore, pagedList, type Page } from '@jagveer/platform/lists';
+import { LoadMore, pagedList, type Page } from '@jagveerllc/platform/lists';
 import { Api, workspacePath } from '@/core/api';
 import { WorkspaceService } from '@/core/workspaces';
 import { Icon } from '@/shared/components/icon';

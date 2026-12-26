@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { type ApiKeyPermission, ApiKeysPage } from '@jagveer/platform/accounts';
+import { type ApiKeyPermission, ApiKeysPage } from '@jagveerllc/platform/accounts';
 import { WorkspaceService } from '@/core/workspaces';
 
 /** The person's API keys (`/settings/api-keys`), and for a team's Owners and Admins those of its members. */

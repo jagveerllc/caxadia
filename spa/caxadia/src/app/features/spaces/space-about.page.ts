@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
-import { ReportDialogComponent } from '@jagveer/platform/accounts';
-import { errorMessage } from '@jagveer/platform/http';
-import { RegionDatePipe } from '@jagveer/platform/i18n';
-import { Announcer, ConfirmService, CopyField } from '@jagveer/platform/ui';
+import { ReportDialogComponent } from '@jagveerllc/platform/accounts';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
+import { Announcer, ConfirmService, CopyField } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
 import { PostText } from '@/features/posts';

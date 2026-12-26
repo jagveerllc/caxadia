@@ -1,4 +1,4 @@
-import { RegionDatePipe } from '@jagveer/platform/i18n';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
 import {
   Component,
   DestroyRef,
@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { errorMessage } from '@jagveer/platform/http';
+import { errorMessage } from '@jagveerllc/platform/http';
 import type { DataExport, Workspace } from '@/api/types';
 import { LifecycleService } from './lifecycle.service';
 

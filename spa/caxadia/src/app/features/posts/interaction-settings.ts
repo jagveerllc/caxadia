@@ -1,8 +1,8 @@
 import { Component, OnInit, inject, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Announcer, Dialog } from '@jagveer/platform/ui';
+import { Announcer, Dialog } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
-import { errorMessage } from '@jagveer/platform/http';
+import { errorMessage } from '@jagveerllc/platform/http';
 import type { Post, QuotePolicy, ReplyPolicy } from '@/api/types';
 import { QUOTE_CHOICES, REPLY_CHOICES } from './interactions';
 

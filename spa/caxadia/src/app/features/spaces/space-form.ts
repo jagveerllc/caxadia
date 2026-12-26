@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { errorMessage, problemLinks } from '@jagveer/platform/http';
-import { type ToastLink, slugify } from '@jagveer/platform/ui';
+import { errorMessage, problemLinks } from '@jagveerllc/platform/http';
+import { type ToastLink, slugify } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import { WorkspaceService } from '@/core/workspaces';
 import type { Space, SpaceAccess } from '@/api/types';

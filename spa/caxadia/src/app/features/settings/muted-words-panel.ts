@@ -1,8 +1,8 @@
-import { RegionDatePipe } from '@jagveer/platform/i18n';
+import { RegionDatePipe } from '@jagveerllc/platform/i18n';
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Announcer } from '@jagveer/platform/ui';
-import { errorMessage } from '@jagveer/platform/http';
+import { Announcer } from '@jagveerllc/platform/ui';
+import { errorMessage } from '@jagveerllc/platform/http';
 import type { MutedWord } from '@/api/types';
 import { MuteDuration, MutedWordsService } from '@/features/tags/muted-words.service';
 

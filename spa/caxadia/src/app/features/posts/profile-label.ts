@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { profileName } from '@jagveer/platform/profiles';
+import { profileName } from '@jagveerllc/platform/profiles';
 import type { PaidBadge, Profile } from '@/api/types';
 import { ProfileNamePipe } from '@/core/profiles';
 import { Icon } from '@/shared/components/icon';

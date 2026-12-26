@@ -1,4 +1,4 @@
-import type { ProfileSummary } from '@jagveer/platform/profiles';
+import type { ProfileSummary } from '@jagveerllc/platform/profiles';
 import type { Me, Workspace } from '@/api/types';
 import { fullName } from '@/core/profiles';
 

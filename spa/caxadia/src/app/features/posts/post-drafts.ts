@@ -1,5 +1,5 @@
 import { DestroyRef, Injectable, effect, inject, signal, untracked } from '@angular/core';
-import { DeviceDrafts } from '@jagveer/platform/auth';
+import { DeviceDrafts } from '@jagveerllc/platform/auth';
 import { onAccountChange } from '@/core/account-change';
 import { WorkspaceService } from '@/core/workspaces';
 import type { Post, QuotePolicy, ReplyPolicy, Workspace } from '@/api/types';

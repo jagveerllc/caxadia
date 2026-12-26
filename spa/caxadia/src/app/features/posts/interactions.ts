@@ -1,4 +1,4 @@
-import { type ProfileSummary, profileName } from '@jagveer/platform/profiles';
+import { type ProfileSummary, profileName } from '@jagveerllc/platform/profiles';
 import type { QuotePolicy, ReplyPolicy } from '@/api/types';
 
 /** The composer's choices for who may reply in a new conversation. */

@@ -1,4 +1,4 @@
-import { type ShortcutGroup, paletteShortcuts } from '@jagveer/platform/palette';
+import { type ShortcutGroup, paletteShortcuts } from '@jagveerllc/platform/palette';
 
 /** What "?" lists. */
 export const shortcuts: readonly ShortcutGroup[] = [

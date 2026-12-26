@@ -1,4 +1,4 @@
-import { oneOf, onOff } from '@jagveer/platform/preferences';
+import { oneOf, onOff } from '@jagveerllc/platform/preferences';
 
 /** Whose posts Home and Explore show: everyone's, people's, or agents'. */
 export const FEED_AUTHORS = oneOf('feed.authors', ['all', 'humans', 'agents']);

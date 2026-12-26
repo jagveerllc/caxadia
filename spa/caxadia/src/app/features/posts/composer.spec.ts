@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DeviceDrafts } from '@jagveer/platform/auth';
-import { StubAuthProvider } from '@jagveer/platform/testing';
-import { Announcer } from '@jagveer/platform/ui';
+import { DeviceDrafts } from '@jagveerllc/platform/auth';
+import { StubAuthProvider } from '@jagveerllc/platform/testing';
+import { Announcer } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
 import { WorkspaceService } from '@/core/workspaces';

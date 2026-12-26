@@ -1,8 +1,8 @@
 import { Component, computed, effect, inject, untracked } from '@angular/core';
-import { AuthService } from '@jagveer/platform/auth';
-import { Notifications } from '@jagveer/platform/notifications';
-import { CommandPalette, PaletteButton, SingleKeys } from '@jagveer/platform/palette';
-import { AppShell, NavItem, UserMenuItem } from '@jagveer/platform/shell';
+import { AuthService } from '@jagveerllc/platform/auth';
+import { Notifications } from '@jagveerllc/platform/notifications';
+import { CommandPalette, PaletteButton, SingleKeys } from '@jagveerllc/platform/palette';
+import { AppShell, NavItem, UserMenuItem } from '@jagveerllc/platform/shell';
 import { PageFields } from '@/core/page-fields';
 import { Session } from '@/core/session';
 import { shortcuts } from '@/core/shortcuts';

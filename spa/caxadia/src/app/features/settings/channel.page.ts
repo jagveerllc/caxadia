@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { type ChannelEvent, ChannelCard } from '@jagveer/platform/channels';
+import { type ChannelEvent, ChannelCard } from '@jagveerllc/platform/channels';
 import { workspacePath } from '@/core/api';
 import { WorkspaceService } from '@/core/workspaces';
 

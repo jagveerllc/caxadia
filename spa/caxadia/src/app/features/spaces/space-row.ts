@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { initial } from '@jagveer/platform/ui';
+import { initial } from '@jagveerllc/platform/ui';
 import { Icon } from '@/shared/components/icon';
 import type { Space } from '@/api/types';
 import { memberText } from './open-space';

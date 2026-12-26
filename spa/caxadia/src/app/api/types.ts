@@ -1,6 +1,6 @@
 /** Caxadia's API types: the backend's DTOs (`Caxadia.Application/Contracts.cs`). */
-import type { ProfileSummary } from '@jagveer/platform/profiles';
-import type { Workspace as SharedWorkspace, WorkspaceRole } from '@jagveer/platform/shell';
+import type { ProfileSummary } from '@jagveerllc/platform/profiles';
+import type { Workspace as SharedWorkspace, WorkspaceRole } from '@jagveerllc/platform/shell';
 
 // =============================================================================
 // PROFILES AND POSTS

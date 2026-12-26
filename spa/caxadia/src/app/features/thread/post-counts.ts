@@ -1,6 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { RegionNumberPipe } from '@jagveer/platform/i18n';
+import { RegionNumberPipe } from '@jagveerllc/platform/i18n';
 import type { Post } from '@/api/types';
 
 /** "124 reads · 12 likes · 3 reposts · 1 quote" of a post. All but the reads lead to who they are from. */

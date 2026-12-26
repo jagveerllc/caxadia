@@ -1,6 +1,6 @@
 import { Component, OnInit, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LoadMore, pagedList, type Page } from '@jagveer/platform/lists';
+import { LoadMore, pagedList, type Page } from '@jagveerllc/platform/lists';
 import type { Post } from '@/api/types';
 import { Api } from '@/core/api';
 import { PostCard } from '@/features/posts';

@@ -13,9 +13,9 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
 import { WorkspaceService } from '@/core/workspaces';
-import { HiddenNotice, ReportDialogComponent } from '@jagveer/platform/accounts';
-import { errorMessage, isNotFound } from '@jagveer/platform/http';
-import { LoadMore, pagedList, type Page } from '@jagveer/platform/lists';
+import { HiddenNotice, ReportDialogComponent } from '@jagveerllc/platform/accounts';
+import { errorMessage, isNotFound } from '@jagveerllc/platform/http';
+import { LoadMore, pagedList, type Page } from '@jagveerllc/platform/lists';
 import {
   Composer,
   CountRead,

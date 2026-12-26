@@ -10,8 +10,8 @@ import {
 } from '@angular/core';
 import { APP_CONFIG } from '@/core/config';
 import { DESCRIBE_IMAGES } from '@/core/preferences';
-import { errorMessage } from '@jagveer/platform/http';
-import { Preferences } from '@jagveer/platform/preferences';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { Preferences } from '@jagveerllc/platform/preferences';
 import { Icon } from '@/shared/components/icon';
 import type { Media } from '@/api/types';
 import { ACCEPTED_IMAGE_TYPES, MediaApi, checkImageFile } from './media.service';

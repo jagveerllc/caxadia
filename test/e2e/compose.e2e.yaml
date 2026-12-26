@@ -12,7 +12,7 @@ services:
       FEATURES: long_form,team_publishing,agent_members,ai
       LIMITS: '{"members": null, "spaces": null, "storage_mb": 5120, "monthly_delivery_mb": 2048}'
     volumes:
-      - ./spa/caxadia/node_modules/@jagveer/platform/test-accounts:/accounts:ro
+      - ./spa/caxadia/node_modules/@jagveerllc/platform/test-accounts:/accounts:ro
     ports:
       - '127.0.0.1:${ACCOUNTS_PORT:-8081}:8080'
     healthcheck:

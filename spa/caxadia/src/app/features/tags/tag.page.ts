@@ -1,11 +1,11 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Announcer } from '@jagveer/platform/ui';
+import { Announcer } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
-import { errorMessage } from '@jagveer/platform/http';
-import { LoadMore, pagedList } from '@jagveer/platform/lists';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { LoadMore, pagedList } from '@jagveerllc/platform/lists';
 import { PostCard, normalizeTag } from '@/features/posts';
 import { Icon } from '@/shared/components/icon';
 import type { Feed, Post } from '@/api/types';

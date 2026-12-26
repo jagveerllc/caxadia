@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { StubAuthProvider, provideTestApp } from '@jagveer/platform/testing';
+import { StubAuthProvider, provideTestApp } from '@jagveerllc/platform/testing';
 import { Api } from './api';
 import type { Me } from '@/api/types';
 import { refusal } from '@/features/testing';

@@ -1,8 +1,8 @@
 import { HttpClient, HttpContext, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { inlineErrors } from '@jagveer/platform/http';
-import { attachmentName, saveBlob } from '@jagveer/platform/ui';
+import { inlineErrors } from '@jagveerllc/platform/http';
+import { attachmentName, saveBlob } from '@jagveerllc/platform/ui';
 import { Api, workspacePath } from '@/core/api';
 import type { DataExport } from '@/api/types';
 

@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Api } from '@/core/api';
-import { pagedList } from '@jagveer/platform/lists';
+import { pagedList } from '@jagveerllc/platform/lists';
 import { PeopleList } from '@/features/profile/people-list';
 import { Icon } from '@/shared/components/icon';
 import type { Profile } from '@/api/types';

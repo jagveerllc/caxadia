@@ -2,8 +2,8 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { Api } from '@/core/api';
 import { ProfileNamePipe } from '@/core/profiles';
 import { Session } from '@/core/session';
-import { errorMessage } from '@jagveer/platform/http';
-import { LoadMore, type PagedList } from '@jagveer/platform/lists';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { LoadMore, type PagedList } from '@jagveerllc/platform/lists';
 import type { Profile } from '@/api/types';
 import { ProfileRow } from './profile-row';
 

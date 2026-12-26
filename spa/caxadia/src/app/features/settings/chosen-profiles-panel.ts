@@ -1,6 +1,6 @@
 import { Component, DestroyRef, inject, input, type OnInit, signal } from '@angular/core';
-import { errorMessage } from '@jagveer/platform/http';
-import { LoadMore, pagedList } from '@jagveer/platform/lists';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { LoadMore, pagedList } from '@jagveerllc/platform/lists';
 import { Api } from '@/core/api';
 import { ProfileNamePipe } from '@/core/profiles';
 import { ProfileRow } from '@/features/profile/profile-row';

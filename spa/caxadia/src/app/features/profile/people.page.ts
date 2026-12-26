@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
-import { pagedList } from '@jagveer/platform/lists';
+import { pagedList } from '@jagveerllc/platform/lists';
 import { Icon } from '@/shared/components/icon';
 import { SearchBox } from '@/shared/components/search-box';
 import type { Profile } from '@/api/types';

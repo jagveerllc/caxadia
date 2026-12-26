@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom, forkJoin } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
-import type { PaletteGroup } from '@jagveer/platform/palette';
+import type { PaletteGroup } from '@jagveerllc/platform/palette';
 import type { Me } from '@/api/types';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';

@@ -46,7 +46,7 @@ public static class ProfileNames
 {
     private const string Nameless = "Somebody without a handle";
 
-    // What to call someone in a sentence, as profileName of @jagveer/platform/profiles does. Null: Accounts couldn't be asked
+    // What to call someone in a sentence, as profileName of @jagveerllc/platform/profiles does. Null: Accounts couldn't be asked
     // about them yet.
     public static string Shown(this Profile? profile) => profile?.Name ?? (profile?.Handle is { } handle ? "@" + handle : Nameless);
 

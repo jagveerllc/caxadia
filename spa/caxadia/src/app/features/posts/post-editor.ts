@@ -10,10 +10,10 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ConfirmDialogComponent, Announcer } from '@jagveer/platform/ui';
+import { ConfirmDialogComponent, Announcer } from '@jagveerllc/platform/ui';
 import { APP_CONFIG } from '@/core/config';
 import { Api } from '@/core/api';
-import { errorMessage } from '@jagveer/platform/http';
+import { errorMessage } from '@jagveerllc/platform/http';
 import type { Post } from '@/api/types';
 import { PostFields } from './post-fields';
 import { ScheduleDialog } from './schedule-dialog';

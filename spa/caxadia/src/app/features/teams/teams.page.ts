@@ -2,7 +2,7 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { WorkspaceService } from '@/core/workspaces';
 import { Icon } from '@/shared/components/icon';
-import { initial as nameInitial } from '@jagveer/platform/ui';
+import { initial as nameInitial } from '@jagveerllc/platform/ui';
 
 /**
  * `/teams`: the teams the person belongs to, each opening its own conversations

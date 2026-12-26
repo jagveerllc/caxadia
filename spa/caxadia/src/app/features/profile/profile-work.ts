@@ -10,10 +10,10 @@ import {
   untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { errorMessage } from '@jagveer/platform/http';
-import { LoadMore, pagedList } from '@jagveer/platform/lists';
-import { ProfileName, type Profile as SharedProfile } from '@jagveer/platform/profiles';
-import { Announcer } from '@jagveer/platform/ui';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { LoadMore, pagedList } from '@jagveerllc/platform/lists';
+import { ProfileName, type Profile as SharedProfile } from '@jagveerllc/platform/profiles';
+import { Announcer } from '@jagveerllc/platform/ui';
 import type { Feed, Post, Profile, ProfileDetails } from '@/api/types';
 import { Api } from '@/core/api';
 import { APP_CONFIG } from '@/core/config';

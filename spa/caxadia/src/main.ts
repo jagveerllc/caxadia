@@ -1,5 +1,5 @@
-import { provideProfiles } from '@jagveer/platform/profiles';
-import { startApp } from '@jagveer/platform/start';
+import { provideProfiles } from '@jagveerllc/platform/profiles';
+import { startApp } from '@jagveerllc/platform/start';
 import { pages, routes } from './app/app.routes';
 import type { Settings } from './app/core/config';
 import { WorkspaceService } from './app/core/workspaces';

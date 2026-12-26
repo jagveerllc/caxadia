@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { ConfirmService } from '@jagveer/platform/ui';
+import { ConfirmService } from '@jagveerllc/platform/ui';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Api } from '@/core/api';
 import { rememberInvite, takeInvite } from '@/core/space-invite';

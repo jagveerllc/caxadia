@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { errorMessage } from '@jagveer/platform/http';
-import { LoadMore, pagedList, type Page } from '@jagveer/platform/lists';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { LoadMore, pagedList, type Page } from '@jagveerllc/platform/lists';
 import { Api } from '@/core/api';
 import { Session } from '@/core/session';
 import { Icon } from '@/shared/components/icon';

@@ -2,7 +2,7 @@ import { Type, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Preferences } from '@jagveer/platform/preferences';
+import { Preferences } from '@jagveerllc/platform/preferences';
 import { DESCRIBE_IMAGES } from '@/core/preferences';
 import { Session } from '@/core/session';
 import {

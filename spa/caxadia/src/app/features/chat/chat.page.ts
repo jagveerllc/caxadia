@@ -1,9 +1,9 @@
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
-import { Assistant, Conversations, TurnDetails } from '@jagveer/platform/assistant';
-import { errorMessage, inlineErrors } from '@jagveer/platform/http';
-import { LoadErrorComponent } from '@jagveer/platform/ui';
+import { Assistant, Conversations, TurnDetails } from '@jagveerllc/platform/assistant';
+import { errorMessage, inlineErrors } from '@jagveerllc/platform/http';
+import { LoadErrorComponent } from '@jagveerllc/platform/ui';
 import type { ChatConfig } from '@/api/types';
 import { WorkspaceService } from '@/core/workspaces';
 import { ChatProposal } from './chat-proposal';

@@ -1,8 +1,8 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { profileName } from '@jagveer/platform/profiles';
-import { errorMessage } from '@jagveer/platform/http';
-import { LoadMore, pagedList, type Page } from '@jagveer/platform/lists';
-import { Announcer, ConfirmService } from '@jagveer/platform/ui';
+import { profileName } from '@jagveerllc/platform/profiles';
+import { errorMessage } from '@jagveerllc/platform/http';
+import { LoadMore, pagedList, type Page } from '@jagveerllc/platform/lists';
+import { Announcer, ConfirmService } from '@jagveerllc/platform/ui';
 import { Api } from '@/core/api';
 import { ProfileNamePipe } from '@/core/profiles';
 import { Session } from '@/core/session';
