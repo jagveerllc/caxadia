@@ -118,6 +118,7 @@ NPMRC="$HOME/.npmrc" test/e2e/run.sh private             # the end-to-end suite 
 ## Don'ts
 
 - Don't add hosting-specific resources (cloud project IDs, real domains, prices, plan IDs, secrets) or name private
-  repositories.
+  repositories. Only the README's links to the running app, TRADEMARKS.md, NOTICE and `Links:Source` name the company or
+  its addresses.
 - Don't add billing, payment providers or marketing pages.
 - Don't commit `.env`; `appsettings.Development.json` holds local defaults only.
