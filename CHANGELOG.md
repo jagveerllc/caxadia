@@ -1,6 +1,6 @@
 # Changelog
 
-## 4.11.1 (2026-12-26)
+## 4.11.1 (2026-12-27)
 
 - A team export no longer says who somebody is that its Owner can't see: a person who blocked them, or a suspended or deleted account.
   Where an entry in `audit.json` would name them, it says `hidden`. In the team's activity, the API key of such a person has no name.
