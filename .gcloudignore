@@ -1,0 +1,6 @@
+# `gcloud builds submit` uploads the working tree minus these (Cloud Build triggers clone the
+# commit instead). Keep local build output out of the upload.
+.git
+.gitignore
+#!include:.gitignore
+ci-reports/

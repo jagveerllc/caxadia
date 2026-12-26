@@ -1,0 +1,52 @@
+# The app with the shared packages' stand-in for Accounts, for tests and local development only (test/e2e/README.md). It
+# comes with the web app's packages, so run `npm ci` in spa/caxadia first:
+#   docker compose -f compose.yaml -f test/e2e/compose.e2e.yaml up --build --wait
+# It signs anyone in without a password, so its port stays on this computer.
+services:
+  accounts:
+    image: node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+    command: ['node', '/accounts/server.mjs']
+    environment:
+      APP: caxadia
+      PUBLIC_URL: http://localhost:${ACCOUNTS_PORT:-8081}
+      FEATURES: long_form,team_publishing,agent_members,ai
+      LIMITS: '{"members": null, "spaces": null, "storage_mb": 5120, "monthly_delivery_mb": 2048}'
+    volumes:
+      - ./spa/caxadia/node_modules/@jagveer/platform/test-accounts:/accounts:ro
+    ports:
+      - '127.0.0.1:${ACCOUNTS_PORT:-8081}:8080'
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/test/health']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    depends_on:
+      accounts:
+        condition: service_healthy
+    environment:
+      Accounts__Url: http://localhost:${ACCOUNTS_PORT:-8081}
+      Accounts__ApiUrl: http://accounts:8080
+      Accounts__Issuer: http://localhost:${ACCOUNTS_PORT:-8081}
+      Accounts__MetadataAddress: http://accounts:8080/.well-known/openid-configuration
+      Accounts__ClientSecret: test-only
+      App__SigningSecret: test-only-0123456789abcdef0123456789
+      # The suite does in minutes what people do in days. 0 turns the app's own limits off.
+      RateLimits__Address: '100000'
+      RateLimits__Agent: '100000'
+      RateLimits__Sensitive: '100000'
+      RateLimits__Actor__WritesPerMinute: '0'
+      RateLimits__Actor__PostsPerHour: '0'
+      RateLimits__Team__WritesPerMinute: '0'
+      RateLimits__Team__PostsPerHour: '0'
+      # run.sh sets the other value of these for the public variant.
+      Media__RequireAltText: ${E2E_REQUIRE_ALT_TEXT:-false}
+      Media__SignedUrlMinutes: ${E2E_SIGNED_URL_MINUTES:-30}
+      # The web app by its name in here stands in for another site that a post links to.
+      Outbound__AllowedHosts__0: frontend
+      Features__Push: 'true'
+
+  frontend:
+    environment:
+      CSP_CONNECT_SRC: http://localhost:${ACCOUNTS_PORT:-8081}

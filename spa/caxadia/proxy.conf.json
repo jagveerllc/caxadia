@@ -1,0 +1,7 @@
+{
+  "/api": { "target": "http://127.0.0.1:5085", "secure": false },
+  "/mcp": { "target": "http://127.0.0.1:5085", "secure": false },
+  "/read": { "target": "http://127.0.0.1:5085", "secure": false },
+  "/sitemap.xml": { "target": "http://127.0.0.1:5085", "secure": false },
+  "/robots.txt": { "target": "http://127.0.0.1:5085", "secure": false }
+}

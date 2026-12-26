@@ -1,0 +1,2 @@
+{{- /* Renders nothing: it stops an install whose values contradict each other. */}}
+{{- include "caxadia.validate" . }}

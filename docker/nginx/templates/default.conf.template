@@ -1,0 +1,166 @@
+# An upgrade (MCP streaming, WebSockets) passes Upgrade/Connection on; anything else sends no Connection header, so the
+# connection to the API stays open for the next request (keepalive below).
+map $http_upgrade $caxadia_connection_upgrade {
+    default upgrade;
+    "" "";
+}
+
+# Caxadia frontend server.
+#
+# The nginx image entrypoint renders this template into /etc/nginx/conf.d/ at
+# startup. Only API_UPSTREAM, CSP_*, NGINX_API_MAX_BODY_SIZE,
+# NGINX_LOCAL_RESOLVERS, NGINX_API_SERVER and NGINX_API_SCHEME (the last two
+# made from API_UPSTREAM by 19-caxadia-api-upstream.envsh) are substituted (see
+# NGINX_ENVSUBST_FILTER in the Dockerfile); every other $name below is an
+# nginx variable.
+
+# The API (API_UPSTREAM) as an upstream group. nginx resolves its name in the
+# background every `valid` and keeps using the last address it got while a
+# lookup is slow or failing, so a restarted backend container with a new IP is
+# picked up within seconds and no request waits on DNS. (A per-request lookup,
+# proxy_pass with a variable host, answered 502 whenever Docker's DNS took
+# longer than resolver_timeout under load: docs/performance.md.)
+resolver ${NGINX_LOCAL_RESOLVERS} valid=10s;
+resolver_timeout 5s;
+upstream caxadia_api {
+    zone caxadia_api 64k;
+    server ${NGINX_API_SERVER};
+    keepalive 32;
+}
+map "" $caxadia_api_scheme {
+    default "${NGINX_API_SCHEME}";
+}
+
+# API_UPSTREAM reduced to scheme://host[:port]. Any path is dropped, because a
+# proxy_pass URL built from a variable replaces the request URI. Empty means
+# the /api/ proxy is disabled and those paths return 404.
+map "${API_UPSTREAM}" $caxadia_api_upstream {
+    "~^(?<api_base>https?://[^/]+)" $api_base;
+    default                      "";
+}
+
+# The edge preserves Host (including its port) and overwrites X-Forwarded-Proto.
+# Ignore forwarded host headers and reject ambiguous scheme lists.
+map $http_x_forwarded_proto $caxadia_forwarded_proto {
+    https   https;
+    http    http;
+    default $scheme;
+}
+map $caxadia_forwarded_proto $caxadia_hsts {
+    https   "max-age=31536000; includeSubDomains";
+    default "";
+}
+map $caxadia_forwarded_proto $caxadia_socket_scheme {
+    default wss;
+    http ws;
+}
+
+# Strict default policy plus the extra sources from CSP_*_SRC. The SPA has no
+# inline scripts. style-src needs 'unsafe-inline' because Angular injects
+# component styles at runtime. Fonts load locally, and so do images: uploads
+# and avatars come from /api, logo files from this origin.
+map "" $caxadia_csp {
+    default "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' ${CSP_SCRIPT_SRC}; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' $caxadia_socket_scheme://$http_host ${CSP_CONNECT_SRC}; frame-src 'self' ${CSP_FRAME_SRC}; worker-src 'self' blob:; manifest-src 'self'";
+}
+
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+
+    server_tokens off;
+    absolute_redirect off;
+
+    # Access tokens carry the workspaces claim (one product's entitlements for
+    # up to 50 workspaces), which can make the Authorization header about
+    # 12 KB, past nginx's default 8k per header line (the request would get a
+    # 400). 32k leaves room; Kestrel behind this accepts 64 KB of headers.
+    large_client_header_buffers 4 32k;
+
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml;
+
+    # Probe endpoint for this container.
+    location = /health {
+        include /etc/nginx/snippets/security-headers.conf;
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Backend routes when API_UPSTREAM is set (compose, or Kubernetes without
+    # an Ingress/HTTPRoute). /health/ is proxied too so the stack can be
+    # checked through this port; the backend only reports statuses there. The
+    # chart's Ingress and HTTPRoute route /api, /mcp, /read, /sitemap.xml,
+    # /robots.txt and /.well-known/oauth-protected-resource, never /health.
+    location ^~ /api/ {
+        # The backend enforces its own, smaller limits.
+        client_max_body_size ${NGINX_API_MAX_BODY_SIZE};
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+    location = /mcp {
+        client_max_body_size 1m;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+    location ^~ /health/ {
+        access_log off;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+
+    # Server-rendered article pages, the sitemap and robots.txt come from the
+    # backend, which sets their Cache-Control and Content-Security-Policy (a
+    # private instance redirects /read/ into the app and disallows crawling).
+    location ^~ /read/ {
+        client_max_body_size 1k;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+    location = /sitemap.xml {
+        client_max_body_size 1k;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+    location = /robots.txt {
+        client_max_body_size 1k;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+
+    # OAuth protected resource metadata for MCP clients (RFC 9728): the
+    # backend serves both forms and reveals only what /api/config does.
+    location = /.well-known/oauth-protected-resource {
+        client_max_body_size 1k;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+    location = /.well-known/oauth-protected-resource/mcp {
+        client_max_body_size 1k;
+        include /etc/nginx/snippets/api-proxy.conf;
+    }
+
+    include /etc/nginx/snippets/app-files.conf;
+
+    # The app shell is never cached, so a new release is picked up at once.
+    location = /index.html {
+        root /tmp/instance-shell;
+        add_header Cache-Control "no-store" always;
+        include /etc/nginx/snippets/security-headers.conf;
+    }
+
+    location = /favicon.ico {
+        include /etc/nginx/snippets/security-headers.conf;
+        access_log off;
+        log_not_found off;
+        try_files $uri =404;
+    }
+
+    # Other static files are revalidated; unknown paths are client-side
+    # routes (/posts/..., /auth/callback, /signin) and fall back to the
+    # app shell.
+    location / {
+        try_files $uri /index.html;
+        add_header Cache-Control "no-cache" always;
+        include /etc/nginx/snippets/security-headers.conf;
+    }
+}

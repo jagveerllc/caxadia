@@ -1,0 +1,3 @@
+# The images this repository publishes: name, Dockerfile, build context, and the stage if it isn't the last.
+caxadia-backend docker/backend.Dockerfile .
+caxadia-frontend docker/frontend.Dockerfile .

@@ -1,0 +1,42 @@
+{
+  "name": "@caxadia/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "description": "Caxadia end-to-end tests against a compose stack (run.sh brings one up; see README.md)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:interactions": "playwright test --config playwright.interactions.config.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "eslint": "10.17.0",
+    "eslint-plugin-playwright": "2.12.3",
+    "globals": "14.0.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "prettier": {
+    "printWidth": 120,
+    "singleQuote": true,
+    "tabWidth": 2,
+    "useTabs": false,
+    "semi": true,
+    "bracketSpacing": true,
+    "arrowParens": "always",
+    "trailingComma": "es5"
+  }
+}

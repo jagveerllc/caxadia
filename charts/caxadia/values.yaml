@@ -1,0 +1,484 @@
+# Default values for the Caxadia chart.
+#
+# Settings under `config` have the names the app reads them by, and are explained
+# in docs/shared-settings.md and docs/configuration.md. Production guidance is in
+# docs/self-hosting.md. Required: a registry the cluster can pull from, and
+# Accounts (config.accounts), where people, teams, plans and usage live.
+
+global:
+  # Required: the registry host (and path) that holds the Caxadia images, e.g.
+  # registry.example.org. The chart refuses an empty value unless
+  # backend.image.repository and frontend.image.repository are both set.
+  imageRegistry: ""
+  # Pull secrets for the Caxadia images, e.g. [{name: registry-pull}].
+  imagePullSecrets: []
+
+image:
+  # Images are {global.imageRegistry}/{repositoryPrefix}/caxadia-backend and
+  # .../caxadia-frontend; an empty prefix is left out.
+  repositoryPrefix: ""
+  # Image tag for both images. Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+nameOverride: ""
+fullnameOverride: ""
+# Used for the fully qualified backend address when the frontend proxies /api.
+clusterDomain: cluster.local
+# Labels added to every resource.
+commonLabels: {}
+
+serviceAccount:
+  # Create a ServiceAccount for the API and the migration Job.
+  create: true
+  # Name to use. Defaults to the release's full name when create is true.
+  name: ""
+  # Annotations, e.g. for cloud workload identity. For Vertex, the chart
+  # omits iam.gke.io/gcp-service-account on the migration ServiceAccount.
+  annotations: {}
+
+# Pod and container security contexts for the API, frontend, migration Job
+# and test pod (restricted Pod Security Standard).
+podSecurityContext:
+  runAsNonRoot: true
+  seccompProfile:
+    type: RuntimeDefault
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  capabilities:
+    drop:
+      - ALL
+
+# -----------------------------------------------------------------------------
+# Application configuration
+# -----------------------------------------------------------------------------
+
+config:
+  # ASPNETCORE_ENVIRONMENT.
+  environment: Production
+
+  # --- What every app has (docs/shared-settings.md) ---
+
+  # Where people open the app: https://social.example.org. Defaults to the first ingress host or HTTPRoute
+  # hostname, then http://localhost:8080 for port-forwarding.
+  publicUrl: ""
+  # Accounts signs people in and has their workspaces, plans and usage. All but metadataAddress are required.
+  accounts:
+    url: "" # the account center, as people open it: https://account.example.org
+    apiUrl: "" # its service API inside the cluster: http://accounts-api.accounts.svc.cluster.local:8080
+    issuer: "" # who signs people in: https://login.example.org/realms/example
+    metadataAddress: "" # only when pods can't read the issuer's own address
+  # id (a second deployment's name in Accounts), name, description, defaultLocale, supportedLocales, timeZone.
+  instance:
+    # Who may read what is published to everyone here. private: people who signed in. public: anyone. What is
+    # published to a team only always needs membership.
+    visibility: private
+  # logo, favicon, socialImage, accentColor, theme, allowUserTheme, fontFamily, tagline
+  branding: {}
+  # documentation, support, terms, privacy, source, about, contact, home, communityGuidelines
+  links: {}
+  # landingPage, order, hidden, customLinks, showWorkspaceSwitcher, showPoweredBy
+  navigation: {}
+  # Parts of the app to turn off: apiKeys, mcp, connectors, chat, linkPreviews. And one to turn on: push.
+  features: {}
+  forwardedHeaders:
+    # Addresses or ranges of the ingress controller or load balancer, e.g. [10.0.0.0/8]. Empty trusts the pod only.
+    # Google Cloud's external Application Load Balancer needs 35.191.0.0/16, 130.211.0.0/22 and its forwarding
+    # rule's address as a /32, with forwardLimit 2.
+    knownNetworks: []
+    forwardLimit: 1
+  outbound:
+    # Hosts in your own network that posts may link to with a card, that agents may follow and that a team's channel may be at.
+    allowedHosts: []
+  commerce:
+    # Sells a part of the app on its own: the name of the resource in Accounts' marketplace.
+    resources:
+      chat: ""
+
+  # --- Caxadia's own (docs/configuration.md) ---
+
+  # Chat asks an AI model that can call tools (docs/chat.md).
+  ai:
+    # none (all of that is off) | gemini | vertex (as the pods' own Google identity) | openai (or any server that speaks its
+    # Chat Completions) | anthropic
+    provider: none
+    # model, thinkingLevel, baseUrl, projectId, location and models, the ones people may choose besides: docs/shared-settings.md
+
+  # Media (docs/configuration.md#media-and-storage): images on posts and
+  # articles. Their bytes are always served through the API's
+  # access check (signed, viewer-bound URLs), never straight from storage.
+  storage:
+    # database: the bytes live in PostgreSQL (no volume). s3: any
+    # S3-compatible store (AWS S3, MinIO, Cloudflare R2). gcs: Google Cloud
+    # Storage. Images stay where they were stored when this changes: those in
+    # the database stay readable, those in a bucket only while it is used.
+    provider: database
+    # Largest stored file in bytes; empty keeps the default, 10 MiB (at most
+    # 100 MiB). Uploads also pass the frontend's nginx (frontend.apiMaxBodySize)
+    # and any ingress or gateway body size limit, so raise those past
+    # media.maxImageBytes too.
+    maxFileBytes: null
+    s3:
+      # Endpoint of a non-AWS store, e.g. http://minio.storage.svc:9000. Empty
+      # uses AWS. With networkPolicy, the API needs an egress rule to it
+      # (networkPolicy.extraEgress or allowExternalEgress).
+      serviceUrl: ""
+      # Required with provider s3.
+      bucket: ""
+      # Empty uses us-east-1, which most S3-compatible stores accept.
+      region: ""
+      # With secrets.storageS3SecretAccessKey. Both empty use the pods'
+      # default credentials (for example IAM roles for service accounts).
+      accessKeyId: ""
+      # Path-style URLs (endpoint/bucket/key), which MinIO and most
+      # self-hosted stores need.
+      forcePathStyle: null
+    gcs:
+      # Required with provider gcs. The API signs in with the pods' Google
+      # credentials (Workload Identity through serviceAccount.annotations),
+      # which need to create, read, list and delete the bucket's objects.
+      bucket: ""
+  # Media:* (empty keeps the app's default, shown beside each).
+  media:
+    maxImagesPerPost: null   # 4
+    maxImageBytes: null      # 8388608 (8 MiB), at most storage.maxFileBytes
+    maxDimension: null       # 4096: longest side kept
+    maxSourcePixels: null    # 40000000: the decompression-bomb guard
+    # Refuse to attach an image without alt text (the composer always asks).
+    requireAltText: false
+    unattachedHours: null    # 24; 0 keeps unattached uploads
+    signedUrlMinutes: null   # 30 (1 to 1440)
+    # Uploads one person or agent may have that no post uses yet.
+    maxUnattachedImages: null # 40
+  # Background jobs (media cleanup, exports, purges, retention). Every API pod
+  # takes part; a database lock runs each job once.
+  jobs:
+    enabled: true
+  # Retention:* in days (docs/configuration.md#data-lifecycle). Empty keeps the
+  # app's default. Zero disables scheduled cleanup for that setting.
+  retention:
+    deletedContentDays: null        # 30: deleted posts and articles are erased
+    notificationDays: null          # 180
+    auditDays: null                 # 365: team audit log entries
+    exportDays: null                # 7: a ready export can be downloaded
+    chatActionDays: null            # 7: after a chat action expired
+  rateLimits:
+    # Requests a minute; empty keeps the default (docs/shared-settings.md).
+    address: null             # 600: from one address with a key or an assistant's token
+    agent: null               # 60: by one key or assistant
+    sensitive: null           # 20: by one person, for things people rarely do
+    # What people and teams write (docs/configuration.md#write-quotas). Empty keeps the default, 0 sets no limit.
+    actor:
+      writesPerMinute: null   # 30: writes by one person, API key or agent
+      postsPerHour: null      # 120: posts it publishes
+    team:
+      writesPerMinute: null   # 60: by the team's agents or as the team profile
+      postsPerHour: null      # 300
+
+  # Free-form settings written to /app/config/appsettings.extra.json and
+  # loaded last. Use it for settings that are awkward as environment
+  # variables, such as Logging.
+  extraAppSettings: {}
+
+# Secret values. Keys used from the Secret, and when they are required (a
+# required key that is missing leaves pods in CreateContainerConfigError):
+#   database-password            database password (bundled PostgreSQL)
+#   ai-api-key                   chat provider key (ai.provider gemini or anthropic; optional for openai)
+#   accounts-client-secret       the secret of <instance>-service in Accounts (always)
+#   signing-secret               App:SigningSecret, 32 characters or more (always; generated when empty)
+#   storage-s3-secret-access-key S3 secret key (config.storage.s3.accessKeyId set)
+secrets:
+  # Use an existing Secret with the keys above. When empty, the chart creates
+  # a Secret from the values below.
+  existingSecret: ""
+  # Bundled PostgreSQL: generated on first install and kept on upgrades when
+  # empty. External database: required unless set another way.
+  databasePassword: ""
+  aiApiKey: ""
+  # The secret of the client <instance>-service in Accounts.
+  accountsClientSecret: ""
+  # App:SigningSecret, which signs image links: at least 32 characters.
+  # Generated on first install and kept on upgrades when empty. With
+  # existingSecret, add the signing-secret key yourself.
+  signingSecret: ""
+  # Up to three signing secrets from before, while links made with them should work.
+  previousSigningSecrets: []
+  # Media: the S3 secret key, with config.storage.s3.accessKeyId.
+  storageS3SecretAccessKey: ""
+
+# -----------------------------------------------------------------------------
+# Database
+# -----------------------------------------------------------------------------
+
+database:
+  # How schema migrations run:
+  #   auto     startup with the bundled PostgreSQL, job otherwise
+  #   job      a pre-install/pre-upgrade hook Job (external database only)
+  #   startup  API pods migrate when they start (an advisory lock serialises replicas)
+  #   skip     you run migrations yourself
+  migrate: auto
+  migrationJob:
+    # The Job's ServiceAccount, which has none of serviceAccount.annotations: the Job needs the database alone.
+    serviceAccount:
+      # Defaults to <fullname>-migrate, which the chart creates, or to serviceAccount.name with serviceAccount.create=false.
+      name: ""
+    backoffLimit: 2
+    activeDeadlineSeconds: 900
+    annotations: {}
+    podAnnotations: {}
+    resources: {}
+    # e.g. a database proxy as a native sidecar (restartPolicy: Always).
+    initContainers: []
+    extraVolumes: []
+    extraVolumeMounts: []
+    nodeSelector: {}
+    tolerations: []
+    affinity: {}
+
+# Bundled single-instance PostgreSQL, for evaluation and small installs. Use
+# an external, backed-up database for production (externalDatabase).
+postgresql:
+  enabled: true
+  image: docker.io/library/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+  imagePullPolicy: IfNotPresent
+  database: caxadia
+  username: caxadia
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  persistence:
+    # Without persistence the data lives in an emptyDir and is lost when the
+    # pod is rescheduled.
+    enabled: true
+    size: 8Gi
+    # Empty uses the cluster's default StorageClass.
+    storageClass: ""
+    accessModes:
+      - ReadWriteOnce
+    # Use an existing PersistentVolumeClaim instead of creating one.
+    existingClaim: ""
+    annotations: {}
+  podAnnotations: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+# Used when postgresql.enabled is false.
+externalDatabase:
+  host: ""
+  port: 5432
+  name: caxadia
+  username: caxadia
+  # Npgsql SSL mode: Disable | Allow | Prefer | Require | VerifyCA | VerifyFull
+  sslMode: Require
+  # Read the password from this Secret instead of `secrets`.
+  existingSecret: ""
+  passwordKey: database-password
+  # Most connections each backend pod opens (Database:MaxPoolSize). Empty
+  # keeps Npgsql's default of 100. Set it low for a small managed database:
+  # every API replica has its own pool.
+  maxPoolSize: null
+
+# -----------------------------------------------------------------------------
+# Workloads
+# -----------------------------------------------------------------------------
+
+# HTTP API and MCP endpoint.
+backend:
+  image:
+    # Full repository override, e.g. registry.example.org/caxadia-backend.
+    repository: ""
+    # Overrides image.tag for this component.
+    tag: ""
+    digest: "" # sha256:<64 lowercase hex characters> takes precedence over tags.
+  replicaCount: 1
+  # Shutdown: a stopping pod keeps serving for shutdownDelaySeconds (a preStop sleep, on Kubernetes 1.30
+  # and later) while the load balancer or ingress stops sending it requests, then gets SIGTERM; without
+  # the wait, a rolling update drops the requests that still reach it. 0 turns the wait off.
+  shutdownDelaySeconds: 60
+  # Covers the wait and the shutdown after it, in which requests to Chat have 120 seconds to finish.
+  terminationGracePeriodSeconds: 200
+  # Rollouts: a new pod counts as available only once it has been ready this long, so the load balancer is
+  # sending it requests before an old pod stops (a zone the Service had no pods in can take ~30 s to join).
+  minReadySeconds: 30
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+  priorityClassName: ""
+  # Extra environment variables, e.g. Logging__LogLevel__Default.
+  extraEnv: []
+  extraEnvFrom: []
+  extraVolumes: []
+  extraVolumeMounts: []
+  # Sidecars, e.g. a database proxy.
+  extraContainers: []
+  initContainers: []
+  service:
+    type: ClusterIP
+    port: 8080
+    annotations: {}
+  startupProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 5
+    timeoutSeconds: 3
+    # Allows up to 5 minutes for startup, including migrations.
+    failureThreshold: 60
+  livenessProbe:
+    httpGet:
+      path: /health/live
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /health/ready
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 3
+
+# Web app (nginx serving the SPA).
+frontend:
+  image:
+    repository: ""
+    tag: ""
+    digest: "" # sha256:<64 lowercase hex characters> takes precedence over tags.
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+  # Backend URL nginx proxies /api/, /mcp, /health/, /read/, /sitemap.xml and
+  # /robots.txt to. When empty, the chart points it at the backend Service if
+  # neither ingress nor httpRoute is enabled (so `kubectl port-forward` to the
+  # frontend works), and disables the proxy otherwise, because the
+  # Ingress/HTTPRoute routes those paths (except /health/) itself.
+  apiUpstream: ""
+  # Largest request body nginx accepts for /api/ (NGINX_API_MAX_BODY_SIZE,
+  # nginx size syntax). The backend has its own, smaller limits.
+  apiMaxBodySize: 16m
+  # Extra Content-Security-Policy sources, added to that of config.accounts.issuer.
+  csp:
+    connectSrc: []
+    frameSrc: []
+    scriptSrc: []
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  topologySpreadConstraints: []
+  priorityClassName: ""
+  # Shutdown: a stopping pod keeps serving for shutdownDelaySeconds (a preStop sleep, on Kubernetes 1.30
+  # and later) while the load balancer or ingress stops sending it requests, then gets SIGTERM; without
+  # the wait, a rolling update drops the requests that still reach it. terminationGracePeriodSeconds
+  # covers the wait and nginx finishing its requests. 0 turns the wait off.
+  shutdownDelaySeconds: 60
+  terminationGracePeriodSeconds: 70
+  # Rollouts: a new pod counts as available only once it has been ready this long, so the load balancer is
+  # sending it requests before an old pod stops (a zone the Service had no pods in can take ~30 s to join).
+  minReadySeconds: 30
+  extraEnv: []
+  extraVolumes: []
+  extraVolumeMounts: []
+  extraContainers: []
+  service:
+    type: ClusterIP
+    port: 8080
+    annotations: {}
+  livenessProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /health
+      port: http
+    periodSeconds: 5
+    timeoutSeconds: 3
+    failureThreshold: 3
+
+# -----------------------------------------------------------------------------
+# Traffic
+# -----------------------------------------------------------------------------
+
+# Routes /api and exactly /mcp to the backend, and everything else to the
+# frontend. Health endpoints aren't exposed: probes reach the pods directly.
+ingress:
+  enabled: false
+  className: ""
+  # For ingress-nginx, keep MCP's streamed answers flowing, and let image
+  # uploads (8 MiB by default) through its 1m default body limit:
+  #   nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+  #   nginx.ingress.kubernetes.io/proxy-buffering: "off"
+  #   nginx.ingress.kubernetes.io/proxy-body-size: "16m"
+  annotations: {}
+  # Exact host names, e.g. [social.example.org]. Empty matches any host.
+  hosts: []
+  # e.g. [{secretName: caxadia-tls, hosts: [social.example.org]}]
+  tls: []
+
+# Gateway API HTTPRoute with the same routing as the Ingress. Needs at least
+# one parentRef and one exact hostname; TLS is configured on the Gateway.
+httpRoute:
+  enabled: false
+  annotations: {}
+  # e.g. [{name: my-gateway, namespace: gateway-system}]
+  parentRefs: []
+  hostnames: []
+
+networkPolicy:
+  enabled: false
+  # Peers allowed to reach the API and frontend, e.g. the ingress controller
+  # namespace. Empty allows all sources.
+  ingressFrom: []
+  # Let the API and migration Job reach anything outside the cluster (OIDC
+  # discovery, an external database, the chat provider). 169.254.169.254 and
+  # 169.254.169.252 are excluded: workload identity needs a rule in
+  # extraEgress. Off by default: then only DNS, the bundled database and the
+  # rules below are allowed.
+  allowExternalEgress: false
+  # Extra egress rules for the API and migration Job (e.g. your database,
+  # identity provider and chat provider).
+  extraEgress: []
+
+podDisruptionBudget:
+  enabled: false
+  # Set one of maxUnavailable or minAvailable.
+  maxUnavailable: 1
+  minAvailable: null
+
+# -----------------------------------------------------------------------------
+# Misc
+# -----------------------------------------------------------------------------
+
+tests:
+  # Image for `helm test`.
+  image: docker.io/curlimages/curl:8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+
+# Extra manifests rendered with the release (templated with tpl), e.g. an
+# ExternalSecret or a cloud-specific backend policy.
+extraObjects: []

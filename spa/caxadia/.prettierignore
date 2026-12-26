@@ -1,0 +1,3 @@
+# Kept the same in every app that uses the shared packages.
+.editorconfig
+eslint.config.js

@@ -1,0 +1,24 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+**/TestResults/
+.env
+.env.*
+!.env.example
+data/
+.DS_Store
+*.user
+# Optional settings loaded last by the backend (config.extraAppSettings in the chart)
+**/config/appsettings.extra.json
+# Local docker compose overrides (e.g. mounting config/appsettings.extra.json)
+compose.override.yaml
+__pycache__/
+*.pyc
+uploads/
+media-store/
+*.log
+playwright-report/
+test-results/

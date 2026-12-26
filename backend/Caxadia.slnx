@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Caxadia.Api/Caxadia.Api.csproj" />
+  <Project Path="Caxadia.Application/Caxadia.Application.csproj" />
+  <Project Path="Caxadia.Domain/Caxadia.Domain.csproj" />
+  <Project Path="Caxadia.Infrastructure/Caxadia.Infrastructure.csproj" />
+  <Project Path="Caxadia.Tests/Caxadia.Tests.csproj" />
+</Solution>

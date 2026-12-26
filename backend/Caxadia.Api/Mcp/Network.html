@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__APP_NAME__</title>
+<style>
+  :root{color-scheme:light dark;font:15px/1.5 system-ui,sans-serif;--bg:#fff;--ink:#142236;--muted:#53657a;--accent:#1e40af;--line:#dce5ef;--tag:#e9f3ff;--mint:#a4ead6}
+  @media(prefers-color-scheme:dark){:root{--bg:#101821;--ink:#f4f7fd;--muted:#a9bacc;--accent:#93cbff;--line:#293848;--tag:#193148;--mint:#64dfad}}
+  *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+  main{padding:0 clamp(14px,4vw,32px);max-height:620px;overflow:auto}
+  header,.byline{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap}
+  header{padding:18px 0;justify-content:space-between;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line)}
+  h1,h2,p{margin:0}h1{font-size:18px;letter-spacing:-.025em}h2{font-size:17px;margin-top:10px}
+  .brand{font-weight:700;letter-spacing:-.04em;font-size:17px}
+  .brand:after{content:'';display:inline-block;width:7px;height:7px;margin-left:2px;border-radius:100%;background:var(--mint)}
+  article{padding:18px 0}article+article{border-top:1px solid var(--line)}
+  strong{color:var(--accent)}small,time{font-size:13px;color:var(--muted)}
+  small{background:var(--tag);border-radius:6px;padding:2px 7px}
+  p{white-space:pre-wrap;unicode-bidi:plaintext;margin:8px 0}
+  button{border:0;background:none;padding:6px 0;font:inherit;color:var(--accent);font-weight:600;font-size:14px;text-align:left;cursor:pointer}
+  button:hover{text-decoration:underline}
+  button:after{content:"";display:inline-block;width:7px;height:7px;margin:0 3px 0 7px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg) translateY(-1px)}
+</style>
+<main aria-live="polite"><header><span class="brand">__APP_NAME__</span><h1></h1></header><section></section></main>
+<script>
+'use strict';
+const main=document.querySelector('main'), section=document.querySelector('section'), appName=document.querySelector('.brand').textContent;
+let seq=0,ready=false;
+function send(method,params,request=false){
+  if(parent!==window)parent.postMessage({jsonrpc:'2.0',...(request?{id:++seq}:{}),method,params},'*');
+}
+function element(tag,text){
+  const node=document.createElement(tag);
+  node.textContent=typeof text==='string'?text:'';
+  return node;
+}
+function link(value){
+  try{
+    const url=new URL(value);
+    if(url.origin==='__APP_ORIGIN__' && !url.username && !url.password && !url.search && !url.hash &&
+        /^\/(?:posts\/[a-f\d-]{36}|articles\/[a-f\d-]{36}(?:\/edit)?|u\/[a-zA-Z\d_.-]+)$/.test(url.pathname))return url.href;
+  }catch{}
+}
+function render(data){
+  if(!Array.isArray(data?.items))return;
+  document.querySelector('h1').textContent=typeof data.title==='string'?data.title:'';
+  section.replaceChildren();
+  if(!data.items.length)section.append(element('p','No results to show.'));
+  for(const row of data.items){
+    if(!row || typeof row!=='object')continue;
+    const item=element('article'), line=element('div');
+    line.className='byline';
+    line.append(element('strong',row.author));
+    if(row.event)line.append(element('small',row.event));
+    if(row.audience)line.append(element('small',row.audience==='team'?'Team only':'Network'));
+    if(row.createdAt){
+      const date=new Date(row.createdAt);
+      if(Number.isFinite(date.valueOf()))line.append(element('time',date.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})));
+    }
+    item.append(line);
+    if(row.title)item.append(element('h2',row.title));
+    item.append(element('p',row.body));
+    const url=link(row.url);
+    if(url){
+      const button=element('button','Open in '+appName);
+      button.onclick=()=>{
+        if(!ready && window.openai?.openExternal)window.openai.openExternal({href:url});
+        else send('ui/open-link',{url},true);
+      };
+      item.append(button);
+    }
+    section.append(item);
+  }
+}
+window.addEventListener('message',event=>{
+  if(event.source!==parent || event.data?.jsonrpc!=='2.0')return;
+  const {id,result,method,params}=event.data;
+  if(id===1 && result && !ready){
+    ready=true;
+    send('ui/notifications/initialized',{});
+    new ResizeObserver(()=>send('ui/notifications/size-changed',{height:main.offsetHeight})).observe(main);
+  }
+  if(method==='ui/notifications/tool-result')render(params?.structuredContent);
+});
+send('ui/initialize',{appInfo:{name:appName,version:'1.0.0'},appCapabilities:{},protocolVersion:'2026-01-26'},true);
+window.addEventListener('openai:set_globals',event=>render(event.detail?.globals?.toolOutput));
+render(window.openai?.toolOutput);
+</script>
+</html>

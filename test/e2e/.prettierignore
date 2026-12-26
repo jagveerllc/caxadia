@@ -1,0 +1,6 @@
+node_modules/
+test-results/
+playwright-report/
+package-lock.json
+# Kept the same in every app that uses the shared packages.
+eslint.config.mjs

@@ -1,0 +1,30 @@
+# A public instance with Chat, storage in S3 with keys of its own, and limits that differ from the app's.
+config:
+  instance:
+    name: Example Social
+    visibility: public
+  ai:
+    provider: gemini
+    model: test-model
+  storage:
+    provider: s3
+    s3:
+      bucket: media
+      serviceUrl: http://minio.storage.svc:9000
+      forcePathStyle: true
+      accessKeyId: AKID
+    maxFileBytes: 20971520
+  media:
+    maxImagesPerPost: 2
+    requireAltText: true
+  jobs:
+    enabled: false
+  retention:
+    deletedContentDays: 0
+    exportDays: 3
+  rateLimits:
+    actor: { writesPerMinute: 0, postsPerHour: 60 }
+    team: { postsPerHour: 600 }
+secrets:
+  aiApiKey: placeholder-ai-api-key
+  storageS3SecretAccessKey: placeholder-s3-secret-access-key

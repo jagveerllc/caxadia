@@ -1,0 +1,133 @@
+---
+title: Self-hosting
+description: "Run Caxadia with Docker Compose or Helm next to Accounts: sign-in, image storage, assistants, public article pages, proxies, backups and upgrades."
+---
+
+Caxadia is a web app (nginx), an API with its background jobs, and one PostgreSQL database (16 or newer). It needs a running Accounts
+installation, which signs people in and keeps their Teams, plans and usage. Instances don't talk to each other. Caxadia
+has not had an external security audit yet.
+
+## Prepare Accounts
+
+Accounts can set this up from [one file](shared-settings.md#one-file-for-the-whole-installation) that describes the whole
+installation. It also writes the Helm values below, or a Compose file for a single server. Without that file, add Caxadia to its
+catalog and create the clients `caxadia` and `caxadia-service`, [as for every app](shared-settings.md#prepare-accounts).
+
+A second Caxadia next to the same Accounts has a name of its own in `Instance:Id`, which takes the place of `caxadia` in
+both client names.
+
+Everyone who can sign in and has Caxadia in a plan gets a profile on their first visit, so limit registration in Accounts to
+the people you want.
+
+## Docker Compose
+
+```sh
+cp .env.example .env     # fill in the addresses, the service client's secret and a signing secret
+docker compose up --build
+```
+
+Open `http://localhost:8085`. The stack holds PostgreSQL, the API and the web app, and listens on this computer only.
+`docker compose down` stops it and keeps its data. The build needs the shared packages first:
+[CONTRIBUTING](https://github.com/jzingh98/caxadia/blob/main/CONTRIBUTING.md) says how to get them.
+
+## Helm
+
+There are no public images yet. Build `docker/backend.Dockerfile` and `docker/frontend.Dockerfile` from the repository
+root, push them to a registry that your cluster can read, and install the chart from the same checkout.
+
+```yaml
+global:
+  imageRegistry: registry.example.com
+image:
+  repositoryPrefix: team/images
+  tag: "X.Y.Z"
+config:
+  publicUrl: https://social.example.com
+  accounts:
+    url: https://account.example.com
+    apiUrl: http://accounts-api.accounts.svc:8080
+    issuer: https://login.example.com/realms/example
+secrets:
+  existingSecret: caxadia-secrets
+postgresql:
+  enabled: false
+externalDatabase:
+  host: postgres.example.internal
+  sslMode: Require
+ingress:
+  enabled: true
+  hosts: [social.example.com]
+```
+
+```sh
+helm install caxadia ./charts/caxadia --namespace caxadia --create-namespace --wait --values my-values.yaml
+```
+
+The Secret `caxadia-secrets` has the keys `database-password`, `accounts-client-secret` and `signing-secret`, and
+`ai-api-key` or `storage-s3-secret-access-key` if you use them. `charts/caxadia/values.yaml` explains every value.
+[Shared settings](shared-settings.md) and [Configuration](configuration.md) explain the settings behind them.
+
+## Signing secret and images
+
+`App:SigningSecret` signs image links and what Chat proposes, and the app doesn't start without it. Use at least 32 random bytes
+(`openssl rand -hex 32`), the same on every replica, and keep it with your backups. The chart makes one if you don't. To replace
+it, put the one from before into `App:PreviousSigningSecrets` for a day, so that links people have open keep working.
+
+Images and exports are in PostgreSQL unless you choose a bucket (`Storage:Provider`, [settings](configuration.md#media-and-storage)),
+which suits a large instance better. Keep the bucket private: the API serves every image after checking who asks.
+
+## Migrations
+
+With an external database the chart applies migrations in a Job before each install and upgrade. The Job gets only the
+database settings, and runs as a service account of its own that has no annotations. With the bundled PostgreSQL and in Compose, the API migrates when it starts. The database role must own
+the database, because the first migration adds the `pg_trgm` extension.
+
+## Public pages
+
+On a public instance every article for the whole instance has a page at `/read/{handle}/{slug}` that search engines can
+read, listed in `/sitemap.xml`, and every short post one at `/read/{handle}/{id}`, which other apps read to preview a link. A CDN may keep a copy, but has to ask again on each request, so an unpublished or hidden
+article is gone at once. A private instance has no such pages.
+
+## Proxies and rolling updates
+
+- The chart's Ingress and HTTPRoute and the bundled nginx send `/api/`, `/mcp`, `/read/`, `/sitemap.xml`, `/robots.txt` and
+  `/.well-known/oauth-protected-resource` to the backend. A proxy of your own has to do the same, and to keep `/health`
+  internal.
+- List your ingress or load balancer in `ForwardedHeaders:KnownNetworks`, and let it keep the `Host` header. Rate limits
+  use the client's address.
+- Allow request bodies of 16 MiB: an image has up to 8 MiB, and the form around it adds some. ingress-nginx allows 1 MB
+  unless you set `nginx.ingress.kubernetes.io/proxy-body-size: 16m`.
+- A stopping pod keeps answering for `shutdownDelaySeconds` (60) while the load balancer stops sending it requests, and a
+  new pod must be ready for `minReadySeconds` (30) before an old one stops. Raise both if your load balancer needs longer.
+  The wait needs Kubernetes 1.30 or later.
+
+## Monitoring
+
+`/health/live` says that the process runs, `/health/ready` that it reaches the database. Neither is routed publicly. Alert
+on pods that aren't ready, and on errors in the log.
+
+## Backups and upgrades
+
+A dump of PostgreSQL is a complete backup, together with `App:SigningSecret`, the bucket if you use one, and Accounts,
+whose identity provider owns the ID that each profile belongs to. Keep dumps as safe as the database: they hold what
+people wrote, also for a team or a Space only. API keys and agent credentials are only stored as hashes.
+
+With Compose, take a dump while the instance runs:
+
+```sh
+docker compose exec -T postgres pg_dump -U caxadia -d caxadia --format=custom > caxadia-$(date +%F).dump
+```
+
+Restore into a new, empty database before the API starts:
+
+```sh
+docker compose up -d --wait postgres
+docker compose exec -T postgres pg_restore -U caxadia -d caxadia --no-owner --exit-on-error < caxadia-2026-12-22.dump
+docker compose up -d --wait
+```
+
+Rows whose image is missing from the bucket fail to load, and files without a row do no harm, so back the bucket up at
+about the same time.
+
+Read the release notes and back up before an upgrade. Migrations only go forward, so an older image may not work with a
+newer database.

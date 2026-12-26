@@ -1,0 +1,24 @@
+#!/bin/sh
+# Caxadia: the API upstream's server line for the nginx template (sourced by the image's entrypoint before the templates
+# are rendered). API_UPSTREAM is scheme://host[:port][/path]; the template's upstream block takes host:port, plus
+# `resolve` for a name, so nginx re-resolves it in the background and keeps the last address it had meanwhile. Without
+# API_UPSTREAM (Kubernetes behind an Ingress or HTTPRoute) the proxy answers 404 before it is used, and the server line
+# is a placeholder marked down.
+caxadia_url=${API_UPSTREAM:-}
+caxadia_scheme=http
+case "$caxadia_url" in https://*) caxadia_scheme=https ;; esac
+caxadia_hostport=${caxadia_url#*://}
+caxadia_hostport=${caxadia_hostport%%/*}
+case "$caxadia_hostport" in
+    "") ;;
+    \[*\]:*|[!\[]*:*) ;;
+    *) if [ "$caxadia_scheme" = https ]; then caxadia_hostport="$caxadia_hostport:443"; else caxadia_hostport="$caxadia_hostport:80"; fi ;;
+esac
+case "$caxadia_hostport" in
+    "") NGINX_API_SERVER="127.0.0.1:9 down" ;;
+    \[*|[0-9]*.[0-9]*.[0-9]*.[0-9]*:*) NGINX_API_SERVER="$caxadia_hostport" ;;
+    *) NGINX_API_SERVER="$caxadia_hostport resolve" ;;
+esac
+NGINX_API_SCHEME=$caxadia_scheme
+export NGINX_API_SERVER NGINX_API_SCHEME
+unset caxadia_url caxadia_scheme caxadia_hostport

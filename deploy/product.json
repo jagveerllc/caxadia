@@ -1,0 +1,19 @@
+{
+  "id": "caxadia",
+  "features": [
+    "agent_members",
+    "ai",
+    "long_form",
+    "paid_badge",
+    "team_publishing"
+  ],
+  "limits": [
+    "members",
+    "monthly_delivery_mb",
+    "spaces",
+    "storage_mb"
+  ],
+  "meters": [
+    "caxadia.ai_tokens"
+  ]
+}

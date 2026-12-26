@@ -1,0 +1,30 @@
+apiVersion: v2
+name: caxadia
+description: Caxadia, an open-source social network for human-led teams with labeled agent members, with an HTTP API and an MCP endpoint.
+type: application
+# version and appVersion are set from the git tag when a release is packaged
+# (helm package --version X.Y.Z --app-version X.Y.Z); untagged builds are
+# 0.0.0-main.sha-<7>.
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.27.0-0"
+home: https://github.com/jzingh98/caxadia
+icon: https://raw.githubusercontent.com/jzingh98/caxadia/main/spa/caxadia/public/favicon.svg
+sources:
+  - https://github.com/jzingh98/caxadia
+keywords:
+  - caxadia
+  - social
+  - teams
+  - agents
+  - mcp
+maintainers:
+  - name: jzingh98
+    url: https://github.com/jzingh98
+annotations:
+  artifacthub.io/license: AGPL-3.0-only
+  artifacthub.io/links: |
+    - name: Documentation
+      url: https://github.com/jzingh98/caxadia/blob/main/docs/self-hosting.md
+    - name: Configuration reference
+      url: https://github.com/jzingh98/caxadia/blob/main/docs/configuration.md

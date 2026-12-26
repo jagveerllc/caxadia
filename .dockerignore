@@ -1,0 +1,29 @@
+# Only sources copied by the application images belong in the build context.
+*
+!backend/
+!spa/caxadia/
+!docker/nginx/
+
+# Build output, dependencies and local state inside the included folders.
+**/bin/
+**/obj/
+**/TestResults/
+**/node_modules/
+**/dist/
+**/.angular/
+**/coverage/
+**/.vscode/
+**/.idea/
+**/*.user
+**/*.swp
+**/.DS_Store
+**/.env
+**/.env.*
+**/appsettings.Development.json
+**/appsettings.Local.json
+**/config/appsettings.extra.json
+**/appsettings.*.local.json
+**/secrets.json
+**/*.pfx
+**/*.key
+**/*.pem

@@ -1,0 +1,9 @@
+{{- /* This file is a copy: change it in the shared packages' repository (shared/), whose tools/repos.py keeps every copy the same. */ -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "caxadia.fullname" . }}
+  labels:
+    {{- include "caxadia.labels" . | nindent 4 }}
+data:
+  {{- include "caxadia.configFiles" . | nindent 2 }}
