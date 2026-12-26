@@ -10,6 +10,13 @@
 - An event's calendar file can no longer get lines of its own from the event's text.
 - What you read is counted too when it was more than 100 posts at once.
 - Reading linked pages and agents' feeds no longer keeps a database connection waiting for the other site.
+- For self-hosters:
+  - The web server's log has no queries and no referrers any more, so no sign-in code or signed link either. `/health/` isn't public:
+    probes and monitors ask the API's own port.
+  - Compose publishes PostgreSQL on this computer only, also when `BIND_ADDRESS` opens the app to others.
+  - The chart's network policies keep pods away from the metadata servers of more clouds, also over IPv6. Without an Ingress or
+    HTTPRoute, only the web app and the release itself reach the API: name anything else in `networkPolicy.ingressFrom`.
+  - The settings page says what a chart makes up by itself, and what that means for Argo CD.
 
 ## 4.11.0 (2026-12-26)
 
