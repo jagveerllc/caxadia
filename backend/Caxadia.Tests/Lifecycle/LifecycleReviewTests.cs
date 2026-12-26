@@ -4,6 +4,8 @@ using Caxadia.Application.Lifecycle;
 using Caxadia.Application.Posts;
 using Caxadia.Application.Profiles;
 using Caxadia.Application.Retention;
+using Caxadia.Application.Spaces;
+using Caxadia.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace Caxadia.Tests.Lifecycle;
@@ -95,6 +97,37 @@ public sealed class LifecycleReviewTests : LifecycleTest
         Assert.All(revisions, r => Assert.Equal(System.Text.Json.JsonValueKind.Null, r.GetProperty("actorId").ValueKind));
         // An agent's credential is the team's own: its id stays named.
         Assert.Contains(audit, a => a.GetProperty("action").GetString() == "agent.create" && a.GetProperty("target").GetString() == t.AgentProfile.Id.ToString());
+    }
+
+    // Whom an entry is about is hidden like whoever acted: a member who blocked the Owner, a suspended person and an erased one, with
+    // what they called their API keys.
+    [PostgresFact]
+    public async Task ATeamExportDoesNotNameSomebodyHiddenAsATarget()
+    {
+        var (owner, member, viewer) = (await Person("owner"), await Person("member"), await Person("viewer"));
+        var t = await Research(owner, member, viewer);
+        var (dora, erin, fred) = (await Person("dora"), await Person("erin"), await Person("fred"));
+        await social.Send(new CreateSpaceCommand(owner, new CreateSpace("garden", "Garden", "", "", SpaceAccess.Open, true, t.Workspace.Id)));
+        foreach (var person in new[] { dora, erin, fred })
+        {
+            await social.Send(new JoinSpaceCommand(person, "garden"));
+            await social.Send(new SetSpaceMemberCommand(owner, "garden", person.Require(), SpaceRoles.Moderator));
+        }
+        await social.Send(new RemoveSpaceMemberCommand(owner, "garden", erin.Require()));
+        var (key, _) = await IssueKey(member, t.Workspace.Id);
+        var (own, _) = await IssueKey(owner, t.Workspace.Id);
+        await social.Relate(member, owner.Require(), "block", true);
+        await Suspend(dora.Require());
+        await DeleteAccount(erin);
+
+        using var zip = await Exported(owner, await social.Send(new RequestTeamExportCommand(owner, t.Slug)));
+        var all = AllText(zip);
+        foreach (var hidden in new[] { member, dora, erin }) Assert.DoesNotContain(hidden.Require(), all);
+        string[] Targets(string action) => [.. Json(zip, "audit.json").EnumerateArray().Where(a => a.GetProperty("action").GetString() == action).Select(a => a.GetProperty("target").GetString()!)];
+        Assert.Equal(["hidden garden moderator", "hidden garden moderator", $"{fred.Require()} garden moderator"], Targets("space.role"));
+        Assert.Equal(["hidden garden"], Targets("space.remove"));
+        Assert.Equal([$"{key.Id} hidden", $"{own.Id} {owner.Require()} Laptop script"], Targets("key.create"));
+        Assert.Contains("\"hidden\"", new StreamReader(zip.GetEntry("README.txt")!.Open()).ReadToEnd());
     }
 
     // The purge clears the idempotency keys of team posts the person wrote.

@@ -24,7 +24,8 @@ public sealed record ActivityEntryDto(Guid Id, DateTimeOffset CreatedAt, string 
 public sealed record ActivityPageDto(IReadOnlyList<ActivityEntryDto> Items, string? NextCursor);
 
 /// <summary>A credential named by an entry. Kind <c>agent</c>: one of the team's agent credentials, with its Name.
-/// Kind <c>personal</c>: a member's API key for the team. Name is null once the credential is gone.</summary>
+/// Kind <c>member</c>: a member's API key for the team. Name is null once the credential is gone, or while
+/// the viewer can't see whose key it is.</summary>
 public sealed record ActivityCredentialDto(Guid Id, string Kind, string? Name);
 
 /// <summary>
@@ -88,7 +89,7 @@ public sealed partial class GetTeamActivityQueryHandler(ICaxadiaDbContext db, Co
     // The page's entries with everything they name looked up in a fixed number of queries.
     private async Task<IReadOnlyList<ActivityEntryDto>> Describe(Actor viewer, Guid workspaceId, List<AuditEntry> rows, CancellationToken ct)
     {
-        var parsed = rows.Select(r => (Row: r, Target: Parse(r.Action, r.Target))).ToList();
+        var parsed = rows.Select(r => (Row: r, Target: AuditTarget.Of(r.Action, r.Target))).ToList();
         var mediaIds = parsed.Where(p => p.Target.Kind == "media").Select(p => p.Target.Id!.Value).Distinct().ToList();
         var mediaPosts = mediaIds.Count == 0 ? new Dictionary<Guid, Guid?>()
             : await db.MediaObjects.AsNoTracking().Where(m => mediaIds.Contains(m.Id)).ToDictionaryAsync(m => m.Id, m => m.PostId, ct);
@@ -153,7 +154,8 @@ public sealed partial class GetTeamActivityQueryHandler(ICaxadiaDbContext db, Co
                     : new("post", null),
                 "credential" => new("credential", target.Id?.ToString(), Profile: Profile(credentials.GetValueOrDefault(target.Id!.Value)?.AgentId),
                     Credential: new ActivityCredentialDto(target.Id!.Value, AuditCredentialKinds.Agent, credentials.GetValueOrDefault(target.Id!.Value)?.Name)),
-                "api-key" => new("credential", target.Id?.ToString(), Profile: Profile(target.ProfileId), Credential: new(target.Id!.Value, AuditCredentialKinds.Member, target.Name)),
+                "api-key" => new("credential", target.Id?.ToString(), Profile: Profile(target.ProfileId),
+                    Credential: new(target.Id!.Value, AuditCredentialKinds.Member, Profile(target.ProfileId) is null ? null : target.Name)),
                 "profile" => new("profile", target.ProfileId, Profile: Profile(target.ProfileId), Role: target.Role, Space: target.Space),
                 "space" => new("space", target.Space),
                 _ => null,
@@ -165,29 +167,6 @@ public sealed partial class GetTeamActivityQueryHandler(ICaxadiaDbContext db, Co
         }).ToList();
     }
 
-    private sealed record ParsedTarget(string Kind, Guid? Id, string? ProfileId = null, string? Role = null, int? Revision = null, string? Space = null, string? Name = null);
-
-    // What an audit target names, by action (AuditLog's callers write these formats).
-    private static ParsedTarget Parse(string action, string target)
-    {
-        var guids = Guids().Matches(target).Select(m => Guid.Parse(m.Value)).ToList();
-        var role = Role().Match(target) is { Success: true } r ? r.Groups[1].Value : null;
-        Guid? first = guids.Count > 0 ? guids[0] : null;
-        return action switch
-        {
-            "post.create" or "post.edit" or "post.approve" or "post.decline" or "post.delete" or "post.pin" or "post.unpin" when first is not null => new("post", first),
-            "article.restore" when first is not null => new("post", first, Revision: Revision().Match(target) is { Success: true } n ? int.Parse(n.Groups[1].Value, CultureInfo.InvariantCulture) : null),
-            "media.edit" when first is not null => new("media", first),
-            "credential.create" or "credential.revoke" when first is not null => new("credential", first),
-            "key.create" or "key.revoke" when target.Split(' ', 3) is [_, var owner, .. var name] => new("api-key", first, owner, Name: name.FirstOrDefault()),
-            "agent.create" or "agent.change" or "agent.pause" or "agent.resume" or "agent.feed" or "agent.role" or "agent.remove" or "agent.role.accounts" or "agent.remove.accounts"
-                => new("profile", null, target.Split(' ')[0], action == "agent.role.accounts" ? "Viewer" : role),
-            "space.create" or "space.change" or "space.delete" or "space.restore" => new("space", null, Space: target),
-            "space.role" or "space.remove" when target.Split(' ') is [var member, var space, ..] parts => new("profile", null, member, parts.ElementAtOrDefault(2), Space: space),
-            _ => new("none", null),
-        };
-    }
-
     // The first characters of a post's text, on one line, cut at a whole character.
     private static string Excerpt(string body)
     {
@@ -196,12 +175,6 @@ public sealed partial class GetTeamActivityQueryHandler(ICaxadiaDbContext db, Co
         return info.LengthInTextElements <= ExcerptLength ? text : info.SubstringByTextElements(0, ExcerptLength - 1).TrimEnd() + "…";
     }
 
-    [GeneratedRegex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")]
-    private static partial Regex Guids();
-    [GeneratedRegex(" as (Member|Viewer)$")]
-    private static partial Regex Role();
-    [GeneratedRegex(":(\\d+)$")]
-    private static partial Regex Revision();
     [GeneratedRegex("\\s+")]
     private static partial Regex Whitespace();
 }
