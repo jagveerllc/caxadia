@@ -14,6 +14,9 @@ map $http_upgrade $caxadia_connection_upgrade {
 # NGINX_ENVSUBST_FILTER in the Dockerfile); every other $name below is an
 # nginx variable.
 
+# What the access log says of a request (requests, in the servers below).
+include /etc/nginx/snippets/request-log.conf;
+
 # The API (API_UPSTREAM) as an upstream group. nginx resolves its name in the
 # background every `valid` and keeps using the last address it got while a
 # lookup is slow or failing, so a restarted backend container with a new IP is
@@ -70,6 +73,7 @@ server {
     index index.html;
 
     server_tokens off;
+    access_log /var/log/nginx/access.log requests;
     absolute_redirect off;
 
     # Access tokens carry the workspaces claim (one product's entitlements for
@@ -94,10 +98,9 @@ server {
     }
 
     # Backend routes when API_UPSTREAM is set (compose, or Kubernetes without
-    # an Ingress/HTTPRoute). /health/ is proxied too so the stack can be
-    # checked through this port; the backend only reports statuses there. The
-    # chart's Ingress and HTTPRoute route /api, /mcp, /read, /sitemap.xml,
-    # /robots.txt and /.well-known/oauth-protected-resource, never /health.
+    # an Ingress/HTTPRoute). The chart's Ingress and HTTPRoute route /api,
+    # /mcp, /read, /sitemap.xml, /robots.txt and
+    # /.well-known/oauth-protected-resource.
     location ^~ /api/ {
         # The backend enforces its own, smaller limits.
         client_max_body_size ${NGINX_API_MAX_BODY_SIZE};
@@ -107,9 +110,9 @@ server {
         client_max_body_size 1m;
         include /etc/nginx/snippets/api-proxy.conf;
     }
+    # The API's own checks say which of its parts work: whoever runs the app asks the container or the pod itself.
     location ^~ /health/ {
-        access_log off;
-        include /etc/nginx/snippets/api-proxy.conf;
+        return 404;
     }
 
     # Server-rendered article pages, the sitemap and robots.txt come from the

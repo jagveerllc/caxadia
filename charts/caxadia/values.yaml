@@ -368,11 +368,11 @@ frontend:
       memory: 32Mi
     limits:
       memory: 128Mi
-  # Backend URL nginx proxies /api/, /mcp, /health/, /read/, /sitemap.xml and
+  # Backend URL nginx proxies /api/, /mcp, /read/, /sitemap.xml and
   # /robots.txt to. When empty, the chart points it at the backend Service if
   # neither ingress nor httpRoute is enabled (so `kubectl port-forward` to the
   # frontend works), and disables the proxy otherwise, because the
-  # Ingress/HTTPRoute routes those paths (except /health/) itself.
+  # Ingress/HTTPRoute routes those paths itself.
   apiUpstream: ""
   # Largest request body nginx accepts for /api/ (NGINX_API_MAX_BODY_SIZE,
   # nginx size syntax). The backend has its own, smaller limits.
@@ -453,12 +453,13 @@ httpRoute:
 networkPolicy:
   enabled: false
   # Peers allowed to reach the API and frontend, e.g. the ingress controller
-  # namespace. Empty allows all sources.
+  # namespace. Empty allows all sources, but the API is open to them only if
+  # an Ingress or HTTPRoute is on: otherwise only the frontend asks it.
   ingressFrom: []
   # Let the API and migration Job reach anything outside the cluster (OIDC
-  # discovery, an external database, the chat provider). 169.254.169.254 and
-  # 169.254.169.252 are excluded: workload identity needs a rule in
-  # extraEgress. Off by default: then only DNS, the bundled database and the
+  # discovery, an external database, the chat provider), but not the cloud's
+  # metadata server: workload identity needs a rule for it in extraEgress.
+  # Off by default: then only DNS, the bundled database and the
   # rules below are allowed.
   allowExternalEgress: false
   # Extra egress rules for the API and migration Job (e.g. your database,

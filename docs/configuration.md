@@ -103,5 +103,5 @@ A person has at most 20 active API keys for a workspace. Request bodies are at m
 - [Reader pages, feeds, the sitemap and `/robots.txt`](api.md#reader-pages-feeds-sitemap-and-robots) serve public
   articles. On a private instance a reader link leads into the app, the rest is 404, and robots may read nothing.
 - `GET /.well-known/oauth-protected-resource` tells assistants where people allow them to connect.
-- `GET /health/live` and `GET /health/ready` say whether the process runs and the database answers. The chart doesn't
-  route them publicly.
+- `GET /health/live` and `GET /health/ready` say whether the process runs and the database answers. Neither the web
+  app nor the chart passes them on: ask the container or the pod itself.

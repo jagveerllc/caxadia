@@ -20,8 +20,8 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     ports:
-      # Published for `dotnet run` during development. Localhost only.
-      - "${BIND_ADDRESS:-127.0.0.1}:${POSTGRES_PORT:-5437}:5432"
+      # Published for `dotnet run` during development: on this computer only, also when BIND_ADDRESS shares the app.
+      - "127.0.0.1:${POSTGRES_PORT:-5437}:5432"
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "caxadia", "-d", "caxadia"]
       interval: 3s
@@ -68,7 +68,7 @@ services:
     read_only: true
     tmpfs: [/tmp:mode=1777]
 
-  # Web app. Proxies /api/, /mcp, /read/ and /health/ to the backend.
+  # Web app. Proxies /api/, /mcp and /read/ to the backend.
   frontend:
     image: caxadia-frontend:local
     build:
@@ -80,8 +80,9 @@ services:
         condition: service_healthy
     environment:
       API_UPSTREAM: http://backend:8080
-      # What the browser may call besides the app: sign-in and the account center.
-      CSP_CONNECT_SRC: ${ACCOUNTS_ISSUER:-}/
+      # What the browser may call besides the app: sign-in, which is everything below the issuer's address (also if that
+      # has no slash at its end). Nothing while it isn't set.
+      CSP_CONNECT_SRC: ${ACCOUNTS_ISSUER:+${ACCOUNTS_ISSUER}/ ${ACCOUNTS_ISSUER}}
     ports:
       - "${BIND_ADDRESS:-127.0.0.1}:${HTTP_PORT:-8085}:8080"
     security_opt: [no-new-privileges:true]

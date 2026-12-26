@@ -3,13 +3,6 @@
 useDefault = true
 
 [[allowlists]]
-description = "Names of browser storage keys"
-condition = "AND"
-regexTarget = "line"
-paths = ['''^spa/caxadia/src/app/measurement/pilot(\.spec)?\.ts$''']
-regexes = ['''key = 'xygnal\.campaign\.v\d(\.poetry|\.)?';?''']
-
-[[allowlists]]
 description = "A made-up S3 credential in a test"
 condition = "AND"
 regexTarget = "line"
