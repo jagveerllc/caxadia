@@ -17,6 +17,7 @@
   - The chart's network policies keep pods away from the metadata servers of more clouds, also over IPv6. Without an Ingress or
     HTTPRoute, only the web app and the release itself reach the API: name anything else in `networkPolicy.ingressFrom`.
   - The settings page says what a chart makes up by itself, and what that means for Argo CD.
+  - Only a token that says it is an access token signs anyone in (`typ` is `Bearer` or `at+jwt`), as Keycloak's do.
 
 ## 4.11.0 (2026-12-26)
 
