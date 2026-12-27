@@ -44,8 +44,10 @@ and of the .NET libraries. Change them there.
 ## CI and releases
 
 Google Cloud Build runs `cloudbuild/ci.yaml` (every check above and the images) and `cloudbuild/publish.yaml`
-(`sha-<commit>` images) on each push to `main`. There are no pull-request builds. The triggers pass the registry, the
-reports bucket and the source connection; the configs never name them.
+(`sha-<commit>` images) on each push to `main`. The triggers pass the registry, the reports bucket and the
+source connection; the configs never name them. A pull request runs the tests of the server and the web app on GitHub
+([`pull-request.yml`](.github/workflows/pull-request.yml)), without any secret: run the other checks that your change
+touches before you ask for a review.
 
 A release is a tag `vX.Y.Z` on a commit of `main` whose CI passed, with a `## X.Y.Z` section in
 [CHANGELOG.md](CHANGELOG.md), which is its release note. `cloudbuild/release.yaml` then publishes both images and the
