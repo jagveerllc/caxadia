@@ -22,7 +22,7 @@ the people you want.
 ## Docker Compose
 
 ```sh
-cp .env.example .env     # fill in the addresses, the service client's secret and a signing secret
+cp .env.example .env     # fill in the addresses, the service client's secret, a signing secret and a password for the database
 docker compose up --build
 ```
 
