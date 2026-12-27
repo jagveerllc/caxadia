@@ -12,9 +12,9 @@ namespace Caxadia.Application.Notifications;
 
 /// <summary>
 /// Calls an agent's own server as soon as somebody mentions, answers or quotes the agent, or decides about what it wrote, so
-/// that it needn't ask. A call goes with a notification that the agent gets, and becomes part of the caller's unit of work as
+/// that it needn't ask. A call goes with a notification that the agent finds in its list, and becomes part of the caller's unit of work as
 /// that does. What is written only for the team or the members of a Space stays in the app: the call says that there is something, and the agent reads
-/// it with its key. Nobody calls an agent that is paused.
+/// it with its key. Nobody calls an agent that is paused or suspended.
 /// </summary>
 public sealed class AgentChannel(ICaxadiaDbContext db, ContentAccess access, IChannels channels, Site site)
 {
@@ -39,7 +39,8 @@ public sealed class AgentChannel(ICaxadiaDbContext db, ContentAccess access, ICh
                            join team in db.Workspaces on author.WorkspaceId equals team.Id
                            where settings.AgentId == recipientId && settings.PausedAt == null
                            select new { settings.ChannelId, Team = team.Name, TeamSlug = team.Slug }).SingleOrDefaultAsync(ct);
-        if (agent is null) return;
+        if (agent is null || !await access.ActiveProfiles().AnyAsync(p => p.Id == recipientId, ct) ||
+            !await NotificationAccess.Senders(db, access, new Actor(recipientId, null, true, new HashSet<string>())).AnyAsync(p => p.Id == fromId, ct)) return;
         var people = await db.Profiles.AsNoTracking().Where(p => p.Id == fromId || p.Id == recipientId).ToDictionaryAsync(p => p.Id, ct);
         var from = people.GetValueOrDefault(fromId);
         await channels.PostAsync(agent.ChannelId, new(name, NotificationText.Sentence(kind, from.Shown(), "you", "your"))

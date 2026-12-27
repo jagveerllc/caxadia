@@ -81,7 +81,7 @@ public sealed class CreatePostCommandHandler(ICaxadiaDbContext db, ContentAccess
         // The agent quota is reserved under a row lock until this post and its side effects have committed.
         await using var transaction = actor.IsAgent && post.Status == "published" && db.Database.CurrentTransaction is null
             ? await db.Database.BeginTransactionAsync(ct) : null;
-        await publication.Saving(post, author, parent ?? quoted, before: null, imageCount > 0, thread, actor, ct);
+        await publication.Saving(post, author, parent ?? quoted, before: null, thread, actor, ct);
         db.Posts.Add(post);
         db.AddAudit(actor, post.WorkspaceId, "post.create", post.Id.ToString());
         try

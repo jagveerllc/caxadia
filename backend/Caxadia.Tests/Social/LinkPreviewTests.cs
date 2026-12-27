@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using Caxadia.Application;
+using Caxadia.Application.Agents;
 using Caxadia.Application.Links;
 using Caxadia.Application.Media;
 using Caxadia.Application.Posts;
+using Caxadia.Domain;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -118,6 +120,32 @@ public sealed class LinkPreviewTests : SocialTest
         using var off = new SocialHandlers(db, accounts, new ConfigurationBuilder().AddInMemoryCollection([new("Features:linkPreviews", "false")]).Build());
         Assert.Null((await off.CreatePost(alice, new(alice.Require(), "https://harbour.example/seals"), null)).Link);
         Assert.False(await db.PostLinks.AnyAsync());
+    }
+
+    // Another site hears of an address when readers do, whoever wrote it.
+    [PostgresFact]
+    public async Task APageIsAskedForOnlyOnceThePostIsPublished()
+    {
+        var alice = await Person("alice");
+        var team = await Research(alice, await Person("bob"), await Person("vera"));
+        await social.Send(new ChangeAgentCommand(alice, team.Slug, team.AgentProfile.Id, new(Approval: ApprovalRules.Always)));
+        var web = new FakeWeb { ["https://harbour.example/seals"] = Html(Page), ["https://harbour.example/seals.png"] = Image(Png()) };
+        const string Read = "Read https://harbour.example/seals";
+        var image = await social.Send(new UploadMediaCommand(alice, Png(), "Seals", null));
+        var draft = await social.CreatePost(alice, new(alice.Require(), Read, Status: "draft") { Thread = [new(Read), new(Read) { MediaIds = [image.Id] }] }, null);
+        draft = await social.EditPost(alice, draft.Id, new UpdatePost(Read + "?q=secret"));
+        var waiting = await Post(team.Agent, team.AgentProfile.Id, Read);
+        Assert.Equal(("draft", "waiting"), (draft.Status, waiting.Status));
+        Assert.All(draft.Thread!.Append(draft).Append(waiting), post => Assert.Null(post.Link));
+        await Run(web);
+        Assert.Empty(web.Asked);
+
+        await social.EditPost(alice, draft.Id, new UpdatePost(Read, Status: "published"));
+        await social.EditPost(alice, waiting.Id, new UpdatePost(null, Status: "published"));
+        await Run(web);
+        var published = await Detail(alice, draft.Id);
+        Assert.Equal(["Seals & tides", "Seals & tides", null], published.Thread!.Prepend(published).Select(p => p.Link?.Title));   // The last one has an image
+        Assert.Equal("Seals & tides", (await Detail(alice, waiting.Id)).Link!.Title);
     }
 
     [PostgresFact]

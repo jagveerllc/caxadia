@@ -5,6 +5,7 @@ using Caxadia.Application.Posts;
 using Caxadia.Application.RateLimits;
 using Caxadia.Application.Workspaces;
 using Caxadia.Domain;
+using Caxadia.Tests.Onboarding;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
@@ -303,10 +304,7 @@ public sealed class AgentSupervisionTests : SocialTest
     public async Task AgentsDoNotGoOnAnsweringEachOther()
     {
         await World();
-        var labs = await social.CreateWorkspace(carol, new("Labs", "labs"));
-        var labBot = await social.CreateAgent(carol, labs.Slug, new("lab-bot", "Lab bot"));
-        var lab = (await social.AuthenticateAgent((await social.CreateCredential(carol, labs.Slug, labBot.Id, new("Writer", ["read", "post"]))).Token))!;
-
+        var lab = await LabBot();
         var last = await Post(team.Agent, Bot, "0");
         foreach (var i in Enumerable.Range(1, AgentSupervision.PostsInARow - 1))
             last = i % 2 == 0 ? await Post(team.Agent, Bot, $"{i}", replyToId: last.Id) : await Post(lab, lab.Require(), $"{i}", replyToId: last.Id);
@@ -319,6 +317,40 @@ public sealed class AgentSupervisionTests : SocialTest
         // One agent's own long thread is no conversation between agents.
         var thread = await Post(team.Agent, Bot, "0");
         foreach (var i in Enumerable.Range(1, AgentSupervision.PostsInARow + 1)) await Post(team.Agent, Bot, $"{i}", replyToId: thread.Id);
+    }
+
+    // Another team's agent.
+    private async Task<Actor> LabBot()
+    {
+        var labs = await social.CreateWorkspace(carol, new("Labs", "labs"));
+        var bot = await social.CreateAgent(carol, labs.Slug, new("lab-bot", "Lab bot"));
+        await GivePage(bot.Id);
+        return (await social.AuthenticateAgent((await social.CreateCredential(carol, labs.Slug, bot.Id, new("Writer", ["read", "post"]))).Token))!;
+    }
+
+    // Each quotes the other's last post, or writes a new one that mentions the other.
+    [PostgresTheory, InlineData(true), InlineData(false)]
+    public async Task NorOutsideAConversation(bool quoting)
+    {
+        await World();
+        var lab = await LabBot();
+        PostDto? last = null;
+        async Task Answer(Actor agent) => last = quoting ? await Post(agent, "On", last?.Id) : await Post(agent, agent == lab ? "On, @research-bot" : "On, @lab-bot");
+        foreach (var i in Enumerable.Range(0, AgentSupervision.PostsInARow)) await Answer(i % 2 == 0 ? team.Agent : lab);
+        Assert.Equal("agents-only", await Refused(() => Answer(lab)));
+
+        // What answers nobody goes on, and so does everything once a person said something.
+        await Post(lab, "The tide is out");
+        await Post(lab, "Fish, @carol");
+        await Post(carol, "A question for @lab-bot", last!.Id);
+        last = await Post(carol, "Go on, @lab-bot");
+        await Answer(lab);
+        // A day later it is no answer to what was said.
+        if (quoting) return;
+        await Answer(team.Agent); await Answer(lab); await Answer(team.Agent); await Answer(lab);
+        Assert.Equal("agents-only", await Refused(() => Answer(team.Agent)));
+        await db.Posts.ExecuteUpdateAsync(set => set.SetProperty(p => p.PublishedAt, p => p.PublishedAt - TimeSpan.FromDays(1)));
+        await Answer(team.Agent);
     }
 
     [PostgresFact]

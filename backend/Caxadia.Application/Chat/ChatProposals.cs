@@ -57,14 +57,7 @@ public sealed class ChatProposals(ICaxadiaDbContext db, ContentAccess access, IC
             if (proposal) supplied["idempotencyKey"] = Guid.NewGuid().ToString();
         }
         var arguments = tools.Normalize(name, supplied);
-        if (name == "create_post" && arguments["replyToId"] is { } parentId)
-        {
-            var parent = await ReadPost(parentId.DeepClone(), "The parent post is not available.", ct);
-            var audience = parent.GetProperty("audience").GetString();
-            if (audience == "team" && parent.GetProperty("workspaceId").GetGuid() != workspace.Id)
-                throw new RuleException(403, "Team replies must use that team's workspace.");
-            arguments["audience"] = audience;
-        }
+        var place = name == "create_post" ? await Place(actor, workspace, arguments, ct) : "";
         if (arguments.ToJsonString().Length > MaxArgumentsLength) throw new RuleException(400, "Proposed action arguments are too large.");
         if (name is "update_post" or "delete_post")
         {
@@ -74,7 +67,7 @@ public sealed class ChatProposals(ICaxadiaDbContext db, ContentAccess access, IC
             return new(arguments, $"{(name == "delete_post" ? "Delete" : "Update")} {Quoted(post)} in {workspace.Name}.", post.GetProperty("updatedAt").GetDateTimeOffset());
         }
         if (name == "create_post")
-            return new(arguments, $"{(arguments["status"]?.GetValue<string>() == "draft" ? "Save draft" : "Publish")} as {workspace.Name}.", null);
+            return new(arguments, $"{(arguments["status"]?.GetValue<string>() == "draft" ? "Save draft" : "Publish")} as {workspace.Name}{place}.", null);
         var enabled = arguments["enabled"]!.GetValue<bool>();
         if (name == "set_follow")
         {
@@ -84,6 +77,29 @@ public sealed class ChatProposals(ICaxadiaDbContext db, ContentAccess access, IC
         var target = Quoted(await ReadPost(arguments["postId"]!.DeepClone(), "That post is not available.", ct));
         var reaction = arguments["kind"]!.GetValue<string>();
         return new(arguments, enabled ? $"Add your {reaction} to {target}." : $"Remove your {reaction} from {target}.", null);
+    }
+
+    // Sets who a new post is for, where what it answers or quotes or its Space decides that, and names the Space.
+    private async Task<string> Place(Actor actor, WorkspaceDto workspace, JsonObject arguments, CancellationToken ct)
+    {
+        var reply = arguments["replyToId"] is not null;
+        if ((arguments["replyToId"] ?? arguments["quoteOfId"]) is { } answeredId)
+        {
+            var answered = await ReadPost(answeredId.DeepClone(), "The post it answers is not available.", ct);
+            var audience = answered.GetProperty("audience").GetString();
+            if (reply && audience == "team" && answered.GetProperty("workspaceId").GetGuid() != workspace.Id)
+                throw new RuleException(403, "Team replies must use that team's workspace.");
+            if (reply || audience != "instance")
+            {
+                arguments["audience"] = audience;
+                return answered.TryGetProperty("space", out var joined) ? $" in {joined.GetProperty("name").GetString()}" : "";
+            }
+        }
+        if (arguments["spaceId"] is not { } spaceId) return "";
+        var id = spaceId.GetValue<Guid>();
+        var space = await access.VisibleSpaces(actor).AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, ct) ?? throw new RuleException(404, "That Space is not available.");
+        arguments["audience"] = space.Access == SpaceAccess.Open ? "instance" : "space";
+        return $" in {space.Name}";
     }
 
     private static string Quoted(JsonElement post)

@@ -26,8 +26,11 @@ public sealed class ProfileViews(ICaxadiaDbContext db, PaidBadges badges)
         {
             relations = await db.ProfileRelations.AsNoTracking().Where(r => (r.Kind == RelationKinds.Follow || r.Kind == RelationKinds.Block) &&
                 (r.SourceId == self && ids.Contains(r.TargetId) || r.TargetId == self && ids.Contains(r.SourceId))).ToListAsync(ct);
-            var choices = await db.Mutes.Where(m => m.SourceId == self && ids.Contains(m.TargetId)).Select(m => new { Id = m.TargetId, Mute = true })
-                .Concat(db.Subscriptions.Where(s => s.SubscriberId == self && ids.Contains(s.AuthorId)).Select(s => new { Id = s.AuthorId, Mute = false })).ToListAsync(ct);
+        }
+        if (actor.PrivateId is { } person)
+        {
+            var choices = await db.Mutes.Where(m => m.SourceId == person && ids.Contains(m.TargetId)).Select(m => new { Id = m.TargetId, Mute = true })
+                .Concat(db.Subscriptions.Where(s => s.SubscriberId == person && ids.Contains(s.AuthorId)).Select(s => new { Id = s.AuthorId, Mute = false })).ToListAsync(ct);
             (muted, subscribed) = (choices.Where(c => c.Mute).Select(c => c.Id).ToHashSet(), choices.Where(c => !c.Mute).Select(c => c.Id).ToHashSet());
         }
         var follows = relations.Where(r => r.Kind == RelationKinds.Follow).ToList();

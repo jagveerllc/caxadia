@@ -316,7 +316,7 @@ export class ArticlesPage {
               (input)="changed()"
               [disabled]="busy()"
               placeholder="Article title"
-              maxlength="200"
+              maxlength="160"
             />
             <div class="mention-field">
               <label class="sr-only" for="article-body">Article content</label
@@ -329,7 +329,7 @@ export class ArticlesPage {
                 [disabled]="busy()"
                 placeholder="Write your article…"
                 rows="20"
-                maxlength="100000"
+                maxlength="50000"
               ></textarea>
               <app-mentions
                 [field]="articleBody"

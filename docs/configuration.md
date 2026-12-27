@@ -72,7 +72,7 @@ Background jobs in the API do this work. With several replicas, no two of them d
 
 | Setting | Default | Helm | Meaning |
 |---|---|---|---|
-| `Retention:DeletedContentDays` | `30` | `config.retention.deletedContentDays` | Erase deleted posts and articles with everything on them |
+| `Retention:DeletedContentDays` | `30` | `config.retention.deletedContentDays` | Erase deleted posts, articles and Spaces with everything on them |
 | `Retention:NotificationDays` | `180` | `config.retention.notificationDays` | Erase notifications |
 | `Retention:AuditDays` | `365` | `config.retention.auditDays` | Erase entries of a team's activity |
 | `Retention:ExportDays` | `7` | `config.retention.exportDays` | How long an export can be downloaded |

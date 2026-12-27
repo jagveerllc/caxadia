@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Caxadia.Api.Chat;
 using Caxadia.Application;
 using Caxadia.Application.Chat;
+using Caxadia.Application.Spaces;
 using Caxadia.Domain;
 using Jagveer.Platform.Runtime.Ai;
 using MediatR;
@@ -206,6 +207,31 @@ public sealed partial class SocialTests
         var confirm = await http.PostAsJsonAsync("/api/chat/actions", new { workspaceId = team.Id, token = action.Token });
         Assert.True(confirm.IsSuccessStatusCode, await confirm.Content.ReadAsStringAsync());
         Assert.Equal("instance", (await db.Posts.SingleAsync(p => p.ReplyToId == parent.Id)).Audience);
+    }
+
+    // What only a Space's members read is announced as that, whatever the model says about it.
+    [PostgresFact]
+    public async Task AProposalSaysWhoReadsWhatIsWrittenInASpace()
+    {
+        var alice = await Human("alice");
+        var personal = (await social.Me(alice)).Workspaces.Single();
+        var closed = await social.Send(new CreateSpaceCommand(alice, new CreateSpace("garden", "Garden", "What grows", "Be kind", SpaceAccess.Request)));
+        var open = await social.Send(new CreateSpaceCommand(alice, new CreateSpace("harbour", "Harbour", "Boats", "Be kind", SpaceAccess.Open)));
+        var inside = await social.CreatePost(alice, new(alice.Require(), "Tomatoes") { SpaceId = closed.Id }, null);
+        var provider = new ScriptedProvider(ToolCall("create_post", new { body = "One", spaceId = closed.Id }), ToolCall("create_post", new { body = "Two", spaceId = open.Id }),
+            ToolCall("create_post", new { body = "Three", replyToId = inside.Id }), ToolCall("create_post", new { body = "Four", quoteOfId = inside.Id }),
+            ToolCall("create_post", new { body = "Five", spaceId = Guid.NewGuid() }), Completion("There is no such Space."));
+        using var app = ChatApp(provider);
+        using var http = app.Client("alice");
+        foreach (var (audience, space) in new[] { ("space", "Garden"), ("instance", "Harbour"), ("space", "Garden"), ("space", "Garden") })
+        {
+            var action = Assert.Single((await AskChat(http, personal.Id)).Actions);
+            Assert.Equal((audience, $"Publish as {personal.Name} in {space}."), (action.Arguments.GetProperty("audience").GetString(), action.Summary));
+            Assert.True((await http.PostAsJsonAsync("/api/chat/actions", new { workspaceId = personal.Id, token = action.Token })).IsSuccessStatusCode);
+        }
+        Assert.Empty((await AskChat(http, personal.Id)).Actions);
+        Assert.Equal(["Four space", "One space", "Three space", "Two instance"],
+            (await db.Posts.AsNoTracking().Where(p => p.Id != inside.Id).ToListAsync()).Select(p => $"{p.Body} {p.Audience}").Order());
     }
 
     [PostgresFact]

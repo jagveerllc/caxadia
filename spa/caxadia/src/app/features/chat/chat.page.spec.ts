@@ -148,6 +148,20 @@ describe('Chat', () => {
     expect(root.querySelectorAll('[data-testid="assistant-turn"]')).toHaveLength(2);
   });
 
+  it('says that only its members read what is written in a Space', async () => {
+    await open();
+    const action = {
+      ...proposal,
+      summary: 'Publish as Alice in Garden.',
+      arguments: { body: 'Seeds arrived', audience: 'space', spaceId: 'garden-id' },
+    };
+    await answered(await ask('Post it in Garden'), { ...answer, actions: [action] });
+    const card = find('chat-proposal')!;
+    for (const text of ['Publish as Alice in Garden.', 'Only the members of its Space'])
+      expect(card.textContent).toContain(text);
+    expect(card.textContent).not.toContain('garden-id');
+  });
+
   it('shows everything a proposal does, and applies it only when it is confirmed', async () => {
     await open();
     await answered(await ask('Draft a post'));

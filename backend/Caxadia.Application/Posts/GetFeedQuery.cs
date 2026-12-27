@@ -60,13 +60,13 @@ public sealed class GetFeedQueryHandler(ICaxadiaDbContext db, ContentAccess acce
     // Entries with the viewer's muted words or tags say so (MutedWords), except in their bookmarks.
     public async Task<FeedDto> Handle(GetFeedQuery request, CancellationToken ct)
     {
-        if (request.Actor.IsWorkspaceKey && request.Feed == "bookmarks")
+        if (request.Actor.IsDelegated && request.Feed == "bookmarks")
             throw new RuleException(403, "API keys cannot access personal bookmarks.");
         var page = await Page(request, ct);
         if (request.Feed == "bookmarks") return page;
         var marked = await muted.Mark(page.Items, request.Actor, ct);
         // Apply personal filters without exposing the account's muted words to the client.
-        return page with { Items = request.Actor.IsWorkspaceKey ? marked.Where(p => p.MutedWords is not { Count: > 0 }).ToArray() : marked };
+        return page with { Items = request.Actor.IsDelegated ? marked.Where(p => p.MutedWords is not { Count: > 0 }).ToArray() : marked };
     }
 
     private async Task<FeedDto> Page(GetFeedQuery request, CancellationToken ct)

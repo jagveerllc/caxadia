@@ -15,7 +15,7 @@ namespace Caxadia.Application.Agents;
 /// </summary>
 public sealed class AgentSupervision(ICaxadiaDbContext db, ContentAccess access, INotifier notifier, TeamChannel channel, TimeProvider time)
 {
-    /// <summary>After this many posts in a row by agents, the next one in the conversation is a person's.</summary>
+    /// <summary>After this many posts in a row by agents, each an answer to the one before, the next one is a person's.</summary>
     public const int PostsInARow = 5;
 
     private static readonly TimeSpan Day = TimeSpan.FromHours(24);
@@ -37,7 +37,7 @@ public sealed class AgentSupervision(ICaxadiaDbContext db, ContentAccess access,
         if (!waited || !waits) await CountSubmission(settings, ct);
         if (!waits)
         {
-            await RequirePerson(post, settings.AgentId, ct);
+            await RequirePerson(post, thread, settings.AgentId, ct);
             return;
         }
         (post.Status, post.DeclineReason) = ("waiting", null);
@@ -91,13 +91,40 @@ public sealed class AgentSupervision(ICaxadiaDbContext db, ContentAccess access,
     }
 
     // Two agents that answer each other would go on for ever. What a person published for an agent counts as a person's.
-    private async Task RequirePerson(Post post, string agentId, CancellationToken ct)
+    private async Task RequirePerson(Post post, IReadOnlyList<Post> thread, string agentId, CancellationToken ct)
     {
-        if (post.ThreadRootId is not { } rootId) return;
-        var last = await db.Posts.Where(p => (p.Id == rootId || p.ThreadRootId == rootId) && p.Status == "published" && p.DeletedAt == null)
-            .OrderByDescending(p => p.PublishedAt).ThenByDescending(p => p.Id).Take(PostsInARow)
-            .Select(p => new { p.ActorId, ByAgent = p.ApprovedById == null && db.Authors.Any(a => a.Id == p.ActorId && a.Kind == ProfileKinds.Agent) }).ToListAsync(ct);
+        var last = post.ThreadRootId is { } rootId
+            ? await Said(db.Posts.Where(p => p.Id == rootId || p.ThreadRootId == rootId)).Take(PostsInARow).ToListAsync(ct)
+            : await Before(post, thread, ct);
         if (last.Count == PostsInARow && last.All(p => p.ByAgent) && last.Any(p => p.ActorId == agentId) && last.Any(p => p.ActorId != agentId))
             throw new AgentsOnlyException();
     }
+
+    // Agents also answer each other without a conversation: by a quote, or a new post that mentions the other. This follows such
+    // a post back, up to a person's: from each one to the post it answers, or else the last one of the day before it that mentioned its author.
+    private async Task<List<Turn>> Before(Post post, IReadOnlyList<Post> thread, CancellationToken ct)
+    {
+        var last = new List<Turn>();
+        var handles = thread.Prepend(post).SelectMany(p => PostMentions.Handles(p.Body)).ToList();
+        if (post.QuoteOfId is null && (handles.Count == 0 || !await db.Profiles.AnyAsync(p => handles.Contains(p.Handle!) && p.Kind != ProfileKinds.Person, ct))) return last;
+        for (var (answered, authorId, at) = (post.QuoteOfId, post.AuthorId, time.GetUtcNow()); last.Count < PostsInARow;)
+        {
+            var (seen, since) = (last.Select(p => p.Id).ToList(), at - Day);
+            var turn = await Said(answered is { } id ? db.Posts.Where(p => p.Id == id)
+                : db.Posts.Where(p => p.PublishedAt <= at && p.PublishedAt > since && !seen.Contains(p.Id) && db.Mentions.Any(m => m.PostId == p.Id && m.ProfileId == authorId))).FirstOrDefaultAsync(ct);
+            if (turn is null) break;
+            last.Add(turn);
+            if (!turn.ByAgent) break;
+            (answered, authorId, at) = (turn.Answered, turn.AuthorId, turn.At);
+        }
+        return last;
+    }
+
+    // Published posts, the newest first. The later posts of a thread answer what its first one does.
+    private IQueryable<Turn> Said(IQueryable<Post> posts) => posts.Where(p => p.Status == "published" && p.DeletedAt == null)
+        .OrderByDescending(p => p.PublishedAt).ThenByDescending(p => p.Id)
+        .Select(p => new Turn(p.Id, p.ActorId, p.ApprovedById == null && db.Authors.Any(a => a.Id == p.ActorId && a.Kind == ProfileKinds.Agent),
+            p.AuthorId, p.ThreadPosition > 0 ? p.ThreadRootId : p.ReplyToId ?? p.QuoteOfId, p.PublishedAt!.Value));
+
+    private sealed record Turn(Guid Id, string ActorId, bool ByAgent, string AuthorId, Guid? Answered, DateTimeOffset At);
 }

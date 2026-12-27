@@ -17,8 +17,8 @@ public sealed class PublicPeople(ICaxadiaDbContext db) : IPublicProfiles
     {
         get
         {
-            var posts = Published().Where(p => p.Audience == "instance");
             var open = Spaces().Where(s => s.Access == SpaceAccess.Open);
+            var posts = Published().Where(p => p.Audience == "instance" && (p.SpaceId == null || open.Any(s => s.Id == p.SpaceId)));
             return posts.Select(p => p.AuthorId)
                 .Concat(posts.Where(p => p.AgentId != null).Select(p => p.AgentId!))
                 .Concat(db.Workspaces.Where(w => posts.Any(p => p.WorkspaceId == w.Id)).Select(w => w.ProfileId))

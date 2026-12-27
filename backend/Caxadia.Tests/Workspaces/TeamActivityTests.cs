@@ -147,8 +147,24 @@ public sealed class TeamActivityTests : PostgresTest
         var (issued, _) = await IssueKey(bob, team.Id);
         await social.Leave(team, bob);
         await Decide("profile", bob.Require(), true);
-        var target = (await Activity(alice, team.Slug)).Items.Single(i => i.Action == "key.create").Target!;
-        Assert.Equal((null, new ActivityCredentialDto(issued.Id, "member", null)), (target.Profile, target.Credential));
+        var made = (await Activity(alice, team.Slug)).Items.Single(i => i.Action == "key.create");
+        Assert.Equal((null, null, new ActivityCredentialDto(issued.Id, "member", null)), (made.Actor, made.Target!.Profile, made.Target.Credential));
+    }
+
+    // An entry that doesn't say who did it isn't found by asking for them or their key either.
+    [PostgresFact]
+    public async Task WhomTheActivityDoesNotNameIsNotFoundByAFilter()
+    {
+        var (alice, bob, team, _) = await Research();
+        var (issued, delegated) = await IssueKey(bob, team.Id, "post");
+        await social.CreatePost(delegated, new(team.ExternalId, "Posted from a script"), null);
+        async Task<(int, int)> Found() => ((await Activity(alice, team.Slug, actorId: bob.Require())).Items.Count, (await Activity(alice, team.Slug, credential: issued.Id)).Items.Count);
+        Assert.Equal((2, 1), await Found());
+        await social.Leave(team, bob);
+        Assert.Equal((2, 1), await Found());   // Everyone still sees who bob is
+        await Decide("profile", bob.Require(), true);
+        Assert.Equal((0, 0), await Found());
+        Assert.Contains((await Activity(alice, team.Slug)).Items, i => i is { Action: "post.create", Actor: null });
     }
 
     [PostgresFact]

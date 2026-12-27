@@ -51,7 +51,6 @@ public sealed class PostThreads(ICaxadiaDbContext db, ContentAccess access, Medi
             PostContent.Set(post, next.Body, null, images > 0);
             PostContent.MarkAgent(post, actor);
             post.UpdatedAt = time.GetUtcNow();
-            await links.Sync(post, images > 0, ct);
             if (next.Id is null) db.Posts.Add(post);
             thread.Add(post);
         }

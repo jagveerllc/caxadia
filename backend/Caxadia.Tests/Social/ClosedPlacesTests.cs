@@ -57,6 +57,22 @@ public sealed class ClosedPlacesTests : SocialTest
     }
 
     [PostgresFact]
+    public async Task ADeletedSpaceLeavesNoPageOfWhoWroteOnlyThere()
+    {
+        var (alice, bob, erin) = (await Person("alice"), await Person("bob", onlyReads: true), await Person("erin"));
+        var garden = await Start(alice, SpaceAccess.Open);
+        await Join(bob);
+        var post = await social.CreatePost(bob, new CreatePost(bob.Require(), "Tomatoes") { SpaceId = garden.Id }, null);
+        await social.React(bob, post.Id, "like", true);
+        await social.Send(new LeaveSpaceCommand(bob, "garden"));
+        Assert.Equal(200, await Page(erin, "bob"));
+        await social.Send(new DeleteSpaceCommand(alice, "garden"));
+        Assert.Equal((404, 404), (await Page(erin, "bob"), await Page(Actor.Anonymous, "bob")));
+        await social.Send(new DeleteSpaceCommand(alice, "garden", Restore: true));
+        Assert.Equal(200, await Page(erin, "bob"));
+    }
+
+    [PostgresFact]
     public async Task WhoLeftOrWasRemovedKeepsThePageWhereTheyAreStillSeen()
     {
         var (alice, bob, dave) = (await Person("alice"), await Person("bob", onlyReads: true), await Person("dave", onlyReads: true));

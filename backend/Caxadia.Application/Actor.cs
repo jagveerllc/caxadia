@@ -15,6 +15,9 @@ public sealed record Actor(string? ProfileId, string? Subject, bool IsAgent, IRe
     // OAuth grants and API keys are limited to one workspace: its id here, and its profile's.
     public Guid? ConnectorWorkspaceId { get; init; }
     public string? ConnectorProfileId { get; init; }
+    // Whose private choices the actor is told: votes, bookmarks, mutes and subscriptions. An API key or a connected assistant
+    // isn't told its person's.
+    public string? PrivateId => IsDelegated ? null : ProfileId;
     public bool IsWorkspaceKey => IsDelegated && CredentialId.HasValue && ConnectorWorkspaceId.HasValue;
     // Acting through a scoped credential (an agent's cax_ or a delegated key): Scopes bound what it may do. A human
     // signed in to the app has no scopes and no such bound.

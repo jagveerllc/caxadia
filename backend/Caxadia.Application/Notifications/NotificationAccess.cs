@@ -1,6 +1,7 @@
 using Caxadia.Application.Abstractions;
 using Caxadia.Application.Authorization;
 using Caxadia.Domain;
+using Jagveer.Platform.Runtime.Profiles;
 
 namespace Caxadia.Application.Notifications;
 
@@ -16,7 +17,7 @@ internal static class NotificationAccess
     public static IQueryable<Notification> Visible(ICaxadiaDbContext db, ContentAccess access, Actor actor, bool forExport = false)
     {
         var self = actor.Require();
-        var (profiles, askers) = (access.VisibleProfiles(actor), access.PastBlocks(actor));
+        var (senders, askers) = (Senders(db, access, actor), access.PastBlocks(actor));
         var posts = access.VisiblePosts(actor);
         var (joined, moderated) = (access.JoinedSpaces(actor), access.ModeratedSpaces(actor).Select(s => s.Id));
         if (forExport)
@@ -26,11 +27,18 @@ internal static class NotificationAccess
         }
         return db.Notifications.Where(n => n.RecipientId == self &&
             (n.Kind == "space_request" ? askers.Any(p => p.Id == n.ActorId)
-                : profiles.Any(p => p.Id == n.ActorId) && !db.Mutes.Any(m => m.SourceId == self && m.TargetId == n.ActorId)) &&
+                : senders.Any(p => p.Id == n.ActorId)) &&
             (n.PostId == null || n.Kind == "declined" || posts.Any(p => p.Id == n.PostId) ||
                 n.Kind == "comment" && db.Posts.Any(p => p.Id == n.PostId && p.Status != "published" && p.HiddenAt == null && p.DeletedAt == null)) &&
             (n.SpaceId == null || (n.Kind == "space_request" ? moderated.Contains(n.SpaceId.Value) : joined.Contains(n.SpaceId.Value))) &&
             (n.WorkspaceId == null || db.Memberships.Any(m => m.WorkspaceId == n.WorkspaceId && m.ProfileId == self)));
+    }
+
+    // Whom the actor hears of: everybody that it can see and hasn't muted.
+    public static IQueryable<Profile> Senders(ICaxadiaDbContext db, ContentAccess access, Actor actor)
+    {
+        var self = actor.Require();
+        return access.VisibleProfiles(actor).Where(p => !db.Mutes.Any(m => m.SourceId == self && m.TargetId == p.Id));
     }
 
     // Of the given notifications, the ungrouped ones and each group's newest, which stands for its group in the list and

@@ -70,6 +70,9 @@ public sealed partial class GetTeamActivityQueryHandler(ICaxadiaDbContext db, Co
         await access.RequireManager(actor, workspaceId, ct);
 
         var entries = db.Audit.AsNoTracking().Where(a => a.WorkspaceId == workspaceId);
+        // An entry that doesn't say who did it isn't found by who, or by the credential it was done with.
+        var named = access.PastBlocks(actor);
+        if (request.ActorId is not null || request.CredentialId is not null) entries = entries.Where(a => named.Any(p => p.Id == a.ActorId));
         if (request.ActorId is { } actorId) entries = entries.Where(a => a.ActorId == actorId);
         if (request.Actors == "agents") entries = entries.Where(a => db.Authors.Any(p => p.Id == a.ActorId && p.Kind == ProfileKinds.Agent));
         if (request.Actors == "humans") entries = entries.Where(a => db.Authors.Any(p => p.Id == a.ActorId && p.Kind == ProfileKinds.Person));

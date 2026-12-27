@@ -22,7 +22,7 @@ public sealed class PostPublication(ContentAccess access, Interactions interacti
     /// <param name="answers">The post it replies to or quotes, when this save publishes it for the first time.</param>
     /// <param name="before">Its status until now; null for a new one.</param>
     /// <param name="thread">The posts after it while it wasn't published (<see cref="PostThreads"/>).</param>
-    public async Task Saving(Post post, Author author, Post? answers, string? before, bool hasImages, IReadOnlyList<Post> thread, Actor actor, CancellationToken ct)
+    public async Task Saving(Post post, Author author, Post? answers, string? before, IReadOnlyList<Post> thread, Actor actor, CancellationToken ct)
     {
         foreach (var next in thread) (next.Status, next.QuotePolicy, next.Audience) = (post.Status, post.QuotePolicy, post.Audience);
         if (before == "published") await agents.Changing(post, actor, ct);
@@ -37,12 +37,13 @@ public sealed class PostPublication(ContentAccess access, Interactions interacti
         if (first && post.Kind == "article") await notifier.NotifyArticle(post, actor, ct);
         if (first) await channel.Published(post, ct);
         await tags.Sync(post, ct);
-        await links.Sync(post, hasImages, ct);
+        await links.Sync(post, ct);
         foreach (var next in thread)
         {
             (next.Status, next.PublishedAt) = (post.Status, post.PublishedAt);
             await mentions.Sync(next, actor, ct);
             await tags.Sync(next, ct);
+            await links.Sync(next, ct);
         }
     }
 

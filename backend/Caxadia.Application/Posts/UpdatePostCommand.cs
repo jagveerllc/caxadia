@@ -94,7 +94,7 @@ public sealed class UpdatePostCommandHandler(ICaxadiaDbContext db, ContentAccess
         await schedules.Apply(post, author, actor, request.PublishAt, request.Unschedule, ct);
         var approved = before is "waiting" or "declined" && post.Status == "published" && !actor.IsAgent;
         var answers = approved ? await publication.StillAnswers(post, author, ct) : null;   // Everyone else publishes an answer as they write it
-        await publication.Saving(post, author, answers, before, imageCount > 0, thread, actor, ct);
+        await publication.Saving(post, author, answers, before, thread, actor, ct);
         if (before != "published" && post.Status == "published") await db.DraftComments.Where(c => c.PostId == post.Id).ExecuteDeleteAsync(ct);
         if (approved)
         {

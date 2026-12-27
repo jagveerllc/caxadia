@@ -4,7 +4,9 @@ using Caxadia.Application.Common;
 using Caxadia.Application.Media;
 using Caxadia.Application.Posts;
 using Caxadia.Application.Keys;
+using Caxadia.Application.Tags;
 using Caxadia.Domain;
+using Jagveer.Platform.Runtime.Profiles;
 using Microsoft.EntityFrameworkCore;
 using static Caxadia.Tests.Media.TestImages;
 
@@ -35,6 +37,34 @@ public sealed class ApiKeyTests : OnboardingTest
 
         await DeletionPending(alice.Subject!);
         Assert.False(await Works());
+    }
+
+    // What only they see of what they chose. What others see of it too, such as a like or a follow, isn't kept from a key.
+    [PostgresFact]
+    public async Task AKeyIsNotToldWhatItsPersonKeepsToThemselves()
+    {
+        var (alice, bob) = (await Person("alice"), await Person("bob"));
+        var post = await social.CreatePost(bob, new(bob.Require(), "Lake or hills?") { Poll = new(["Lake", "Hills"], 3) }, null);
+        await social.Send(new VoteCommand(alice, post.Id, 1));
+        foreach (var kind in new[] { "bookmark", "like" }) await social.React(alice, post.Id, kind, true);
+        await Follow(alice, bob.Require());
+        await social.Send(new SetSubscriptionCommand(alice, "bob", true));
+
+        var (_, key) = await Token(alice, "post");
+        var assistant = key with { CredentialId = null };
+        await social.Mute(alice, bob.Require());
+        var spoiler = await Post(await Person("carol"), "Spoilers ahead");
+        await social.Send(new AddMutedWordCommand(alice, new("spoilers")));
+        foreach (var (reader, told) in new[] { (alice, true), (key, false), (assistant, false) })
+        {
+            var read = (await social.PostDetail(reader, post.Id)).Post;
+            Assert.Equal((told ? 1 : null, told ? 1 : null, told), (read.Poll!.Choice, read.Poll.Options[1].VoteCount, read.Bookmarked));
+            Assert.Equal((told, told), (read.Author.Muted, read.Author.Subscribed));
+            Assert.Equal((true, true, true), (read.Liked, read.CanReply, read.Author.Following));
+            Assert.Equal(told, (await social.Feed(reader, "discover", null, null, null)).Items.Any(p => p.Id == spoiler.Id));
+        }
+        Assert.Equal(403, await Status(() => social.Feed(assistant, "bookmarks", null, null, null)));
+        await social.CreatePost(key, new(alice.Require(), "Hills", ReplyToId: post.Id), null);
     }
 
     [PostgresFact]

@@ -52,6 +52,19 @@ public sealed class AgentChannelTests : SocialTest
     }
 
     [PostgresFact]
+    public async Task ItIsNotCalledForWhatItsNotificationsLeaveOut()
+    {
+        await World();
+        await social.Mute(team.Agent, carol.Require());
+        await Post(carol, "Ask @research-bot about seals");
+        await Post(bob, "And about squid, @research-bot");
+        Assert.Equal(["Bob mentioned you."], (await social.Notifications(team.Agent)).Select(n => n.Text));
+        await Suspend(Bot);
+        await Post(bob, "Are you there, @research-bot?");
+        Assert.Equal(["post.mention: Bob mentioned you."], await Texts());
+    }
+
+    [PostgresFact]
     public async Task WhatIsWrittenForTheTeamStaysInTheApp()
     {
         await World();

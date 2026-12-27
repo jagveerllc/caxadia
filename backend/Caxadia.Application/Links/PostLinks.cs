@@ -11,7 +11,8 @@ namespace Caxadia.Application.Links;
 
 /// <summary>
 /// The card of the page that a short post's first link leads to (<c>PostDto.Link</c>). A post with images or a quote has
-/// none, and neither has a link into this app. <see cref="LinkPreviewJob"/> reads the page after the post is saved.
+/// none, and neither has a link into this app. <see cref="LinkPreviewJob"/> reads the page once the post is published:
+/// nobody else is told of an address that is only in a draft, or in a post that waits for a person.
 /// </summary>
 public sealed class PostLinks(ICaxadiaDbContext db, InstanceConfiguration instance, Site site, MediaViews media, TimeProvider time)
 {
@@ -29,14 +30,22 @@ public sealed class PostLinks(ICaxadiaDbContext db, InstanceConfiguration instan
         && Uri.TryCreate(match.Value.TrimEnd(Trailing.ToCharArray()), UriKind.Absolute, out var url)
         && url.AbsoluteUri.Length <= PostLink.MaxUrl && !site.Has(url) ? url.AbsoluteUri : null;
 
-    /// <summary>Called before saving a created or updated post: queues the page of its first link when that changed.</summary>
-    public async Task Sync(Post post, bool hasImages, CancellationToken ct)
+    /// <summary>Called before saving a created or updated post: queues the page of a published one's first link when that changed.</summary>
+    public async Task Sync(Post post, CancellationToken ct)
     {
-        var url = instance.Enabled(Feature) && post.Kind == "post" && post.QuoteOfId is null && !hasImages ? First(post.Body) : null;
+        var url = instance.Enabled(Feature) && post is { Status: "published", Kind: "post", QuoteOfId: null } ? First(post.Body) : null;
+        if (url is not null && await HasImages(post.Id, ct)) url = null;
         var current = await db.PostLinks.Where(l => l.PostId == post.Id).Select(l => l.Url).SingleOrDefaultAsync(ct);
         if (url == current) return;
         if (current is not null) await Remove(post.Id, ct);
         if (url is not null) db.PostLinks.Add(new PostLink { PostId = post.Id, Url = url });
+    }
+
+    // As this save leaves them: loading keeps what it has already changed.
+    private async Task<bool> HasImages(Guid postId, CancellationToken ct)
+    {
+        await db.MediaObjects.Where(m => m.PostId == postId && !m.OfLink).LoadAsync(ct);
+        return db.MediaObjects.Local.Any(m => m.PostId == postId && !m.OfLink && m.DeletedAt is null);
     }
 
     /// <summary>Removes a post's card. The job may be saving it at this moment: deleting the row first waits for its picture.</summary>

@@ -56,8 +56,9 @@ public sealed class PostViews(ICaxadiaDbContext db, ContentAccess access, Profil
         var reactions = (await db.Reactions.Where(r => ids.Contains(r.PostId) && r.Kind != "bookmark" && !suspended.Any(s => s.Id == r.ProfileId))
                 .GroupBy(r => new { r.PostId, r.Kind, r.Choice }).Select(g => new { g.Key.PostId, g.Key.Kind, g.Key.Choice, Count = g.Count() }).ToListAsync(ct))
             .ToDictionary(r => (r.PostId, r.Kind, r.Choice), r => r.Count);
+        var onlyPublic = actor.PrivateId is null;                                                              // Of what the viewer chose
         var mine = actor.ProfileId is { } self
-            ? (await db.Reactions.Where(r => r.ProfileId == self && ids.Contains(r.PostId)).Select(r => new { r.PostId, r.Kind, r.Choice }).ToListAsync(ct)).ToDictionary(r => (r.PostId, r.Kind), r => r.Choice)
+            ? (await db.Reactions.Where(r => r.ProfileId == self && ids.Contains(r.PostId) && (!onlyPublic || r.Kind != "vote" && r.Kind != "bookmark")).Select(r => new { r.PostId, r.Kind, r.Choice }).ToListAsync(ct)).ToDictionary(r => (r.PostId, r.Kind), r => r.Choice)
             : [];
         var replies = await readable.Where(r => r.ReplyToId != null && ids.Contains(r.ReplyToId.Value) && r.ThreadPosition == 0)
             .GroupBy(r => r.ReplyToId!.Value).Select(g => new { g.Key, Count = g.Count() }).ToDictionaryAsync(g => g.Key, g => g.Count, ct);
@@ -93,7 +94,7 @@ public sealed class PostViews(ICaxadiaDbContext db, ContentAccess access, Profil
             var writer = authorViews[p.AuthorId];
             var view = new PostDto(p.Id, writer, p.WorkspaceId, p.Body, p.Title, p.Kind, p.Audience, p.Status, p.ReplyToId, p.CreatedAt, p.UpdatedAt,
                 reactions.GetValueOrDefault((p.Id, "like", null)), reactions.GetValueOrDefault((p.Id, "repost", null)), replies.GetValueOrDefault(p.Id),
-                mine.ContainsKey((p.Id, "like")), mine.ContainsKey((p.Id, "repost")), !actor.IsWorkspaceKey && mine.ContainsKey((p.Id, "bookmark")), editable[p.Id])
+                mine.ContainsKey((p.Id, "like")), mine.ContainsKey((p.Id, "repost")), mine.ContainsKey((p.Id, "bookmark")), editable[p.Id])
             {
                 CanDelete = deletable.Contains(p.Id),
                 Space = p.SpaceId is { } space ? spaces.GetValueOrDefault(space) : null,

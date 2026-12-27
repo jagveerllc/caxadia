@@ -39,7 +39,7 @@ public sealed class ReferenceViews(ICaxadiaDbContext db, ContentAccess access, M
         var view = new PostDto(p.Id, await Profile(author.Id, actor), p.WorkspaceId, p.Body, p.Title, p.Kind, p.Audience, p.Status, p.ReplyToId, p.CreatedAt, p.UpdatedAt,
             reactions.Count(r => r.Kind == "like" && !inactive.Contains(r.ProfileId)), reactions.Count(r => r.Kind == "repost" && !inactive.Contains(r.ProfileId)), await (await access.ModeratedPosts(actor, ct)).CountAsync(r => r.ReplyToId == p.Id, ct),   // changed later (looking after Spaces and teams)
            
-            reactions.Any(r => r.Kind == "like" && r.ProfileId == actor.ProfileId), reactions.Any(r => r.Kind == "repost" && r.ProfileId == actor.ProfileId), !actor.IsWorkspaceKey && reactions.Any(r => r.Kind == "bookmark" && r.ProfileId == actor.ProfileId), await CanEditPost(actor, p))
+            reactions.Any(r => r.Kind == "like" && r.ProfileId == actor.ProfileId), reactions.Any(r => r.Kind == "repost" && r.ProfileId == actor.ProfileId), !actor.IsDelegated && reactions.Any(r => r.Kind == "bookmark" && r.ProfileId == actor.ProfileId), await CanEditPost(actor, p))
         {
             Media = await MediaForPost(p.Id, actor),
             Hidden = p.HiddenAt != null,   // added later (moderation moved to Accounts): the post's column
@@ -124,9 +124,9 @@ public sealed class ReferenceViews(ICaxadiaDbContext db, ContentAccess access, M
             Suspended = p.Hidden,
             Following = await db.ProfileRelations.AnyAsync(r => r.SourceId == actor.ProfileId && r.TargetId == id && r.Kind == "follow"),
             FollowsYou = await db.ProfileRelations.AnyAsync(r => r.SourceId == id && r.TargetId == actor.ProfileId && r.Kind == "follow"),
-            Muted = await db.Mutes.AnyAsync(m => m.SourceId == actor.ProfileId && m.TargetId == id),
+            Muted = await db.Mutes.AnyAsync(m => m.SourceId == actor.PrivateId && m.TargetId == id),
             Blocked = await db.ProfileRelations.AnyAsync(r => (r.SourceId == id && r.TargetId == actor.ProfileId || r.SourceId == actor.ProfileId && r.TargetId == id) && r.Kind == "block"),   // added later (looking after Spaces and teams)
-            Subscribed = await db.Subscriptions.AnyAsync(s => s.SubscriberId == actor.ProfileId && s.AuthorId == id),
+            Subscribed = await db.Subscriptions.AnyAsync(s => s.SubscriberId == actor.PrivateId && s.AuthorId == id),   // these two changed later (an API key isn't told what its person chose)
         };
     }
 

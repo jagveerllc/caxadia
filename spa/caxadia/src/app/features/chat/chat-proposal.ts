@@ -16,6 +16,7 @@ const SAID = [
   'enabled',
   'authorId',
   'workspaceId',
+  'spaceId',
   'idempotencyKey',
 ];
 
@@ -149,7 +150,12 @@ export class ChatProposal {
   }
 
   private value(name: string, value: unknown): string {
-    if (name === 'audience') return value === 'team' ? 'Only the team' : 'Everyone here';
+    if (name === 'audience')
+      return value === 'team'
+        ? 'Only the team'
+        : value === 'space'
+          ? 'Only the members of its Space'
+          : 'Everyone here';
     if (name === 'status') return value === 'draft' ? 'Draft, not published' : 'Published';
     if (Array.isArray(value)) return value.join('\n\n');
     return typeof value === 'string' ? value : JSON.stringify(value, null, 2);
