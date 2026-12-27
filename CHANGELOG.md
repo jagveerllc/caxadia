@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.11.2 (2026-12-27)
+
+- **Connecting Gemini starts on its new page**, Customize → Connectors. The Connect page and the guide have the steps, and the
+  button opens that page.
+
 ## 4.11.1 (2026-12-27)
 
 - A team export no longer says who somebody is that its Owner can't see: a person who blocked them, or a suspended or deleted account.
