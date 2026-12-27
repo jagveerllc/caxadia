@@ -30,7 +30,7 @@ test.beforeAll(async () => {
   draft = await alice.post(marker('gatedraft'), { kind: 'article', title: 'Gate draft', status: 'draft' });
 });
 
-test('runtime configuration is anonymous and reveals no social data or secrets, and health checks are nobody else\'s', async () => {
+test("runtime configuration is anonymous and reveals no social data or secrets, and health checks are nobody else's", async () => {
   const config = await anonymous.get('/config');
   expect(config.status).toBe(200);
   expect(config.body.settings.visibility).toBe(VARIANT);
