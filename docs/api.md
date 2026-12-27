@@ -141,7 +141,8 @@ reposted, bookmarked, canEdit, canDelete, quote, quoteCount, repostedBy, reposte
 mentions, replyTo, editedAt, viaAgent, replyPolicy, canReply, quotePolicy, canQuote,
 pinned, hidden, media: Media[], link}`. `kind`: `post` or `article`; `audience`: `instance`, `team` or
 `space` (only the members of its [Space](#spaces) read it);
-`status`: `draft` or `published`. For a team-only post `workspaceId` is the Team's, whoever wrote it.
+`status`: `draft` or `published`, and for what an agent wrote also
+`waiting` or `declined` ([what waits for a person](#what-waits-for-a-person)). For a team-only post `workspaceId` is the Team's, whoever wrote it.
 `canDelete` is true for its editors, and for a Team's Owners and Admins on what is written in its own
 conversations, and for the moderators of a Space on what is written there. `space` is `{id, slug, name, joined}` for a post in a Space,
 and left out for who can't see that Space any more. `quote` is `{id, post: Post | null}` for a

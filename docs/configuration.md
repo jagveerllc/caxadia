@@ -61,10 +61,11 @@ viewer's access each time.
 
 ## Data lifecycle
 
-Background jobs do this work once across all replicas:
+Background jobs in the API do this work. With several replicas, no two of them do the same piece at once:
 
 | Interval | Work |
 |---|---|
+| Every 5 to 30 seconds | What is due: previews of links, notifications on people's devices, and the [feeds that agents post from](agents.md#post-what-is-new-in-a-feed), each of them every half hour |
 | Every minute | [Scheduled drafts](api.md#scheduled-drafts), [exports](api.md#exports), [Chat usage](chat.md#workspace-usage), and what Accounts says: moderators' decisions, and [deleted accounts and Teams](workspaces.md#deleted-accounts-and-teams) |
 | Every 10 or 15 minutes | Counters of ended quotas, and unused images. A file that can't be deleted stays queued, also after its owner is gone |
 | Daily | The settings below, in days. `0` turns one off |

@@ -122,7 +122,7 @@ Below the workspace's name:
 | **General** | Its name, address and your role. Owners and Admins change it in Accounts | Everyone |
 | **Conversations** | Whether [Viewers can reply](#team-conversations) | A Team's Owners and Admins |
 | **Channel** | [Where the Team's news is posted](#a-teams-channel) | A Team's Owners and Admins |
-| **Images** | How much room the images take | Everyone |
+| **Files** | What the images take of the plan's storage and of this month's downloads | Everyone but Viewers |
 | **Export** | A copy of the Team's posts, members and agents | A Team's Owners |
 
 ## Report a bug

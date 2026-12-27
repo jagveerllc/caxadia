@@ -30,7 +30,7 @@ cd spa/caxadia && npm start                   # web app on http://localhost:4205
 | Whole stack, and the offline browser checks | [test/e2e/README.md](test/e2e/README.md) |
 | Chart | `helm lint --strict` with `charts/caxadia/ci/base.yaml` and each `*-values.yaml` there, then `charts/caxadia/ci/template-assertions.sh` |
 | Shell scripts | `git ls-files '*.sh' \| xargs shellcheck -x` |
-| Secrets | `gitleaks git --config .gitleaks.toml .` |
+| Secrets | `gitleaks git .` |
 
 Add or update tests for behaviour you change, and the guide in `docs/` that describes it. A new setting needs a validated
 option with a working default, an entry in `docs/configuration.md` and, for Helm, `values.yaml`, `values.schema.json` and
