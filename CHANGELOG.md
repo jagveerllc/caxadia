@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.13.0 (2026-12-29)
+
+- **An installation with a website of its own can count a few actions with Google Analytics**, for people who accepted it there. It is off
+  by default, and then nothing goes to Google. The actions are joining a Space and publishing a post or an article. The app never loads a
+  script of Google's, and API keys and assistants never count ([the settings](docs/shared-settings.md#google-analytics)).
+- Search engines leave the app's own pages out. The reader pages of public posts and articles stay. A link to the app has a clearer
+  description. There are icons in 48 and 96 pixels too.
+- The shared packages are 0.1.6.
+
 ## 4.12.0 (2026-12-28)
 
 - **A workspace without a download limit can be protected from a single visitor.** `RateLimits:VisitorDownloadsMb` (chart

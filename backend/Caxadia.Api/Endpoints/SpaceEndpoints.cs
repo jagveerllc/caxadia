@@ -1,3 +1,4 @@
+using Jagveer.Platform.Runtime.Measurement;
 using Caxadia.Api.Auth;
 using Caxadia.Application;
 using Caxadia.Application.Spaces;
@@ -20,7 +21,7 @@ public static class SpaceEndpoints
         api.MapDelete("/spaces/{slug}", async (HttpContext h, ISender s, string slug, CancellationToken ct) => { await s.Send(new DeleteSpaceCommand(h.CurrentActor(), slug), ct); return Results.NoContent(); });
         api.MapPost("/spaces/{slug}/restore", (HttpContext h, ISender s, string slug, CancellationToken ct) => s.Send(new DeleteSpaceCommand(h.CurrentActor(), slug, Restore: true), ct));
         api.MapPost("/spaces/{slug}/invite", (HttpContext h, ISender s, string slug, CancellationToken ct) => s.Send(new ResetSpaceInviteCommand(h.CurrentActor(), slug), ct));
-        api.MapPut("/spaces/{slug}/membership", (HttpContext h, ISender s, string slug, JoinSpace? r, CancellationToken ct) => s.Send(new JoinSpaceCommand(h.CurrentActor(), slug, r?.Invite), ct)).AllowAgents();
+        api.MapPut("/spaces/{slug}/membership", (HttpContext h, ISender s, string slug, JoinSpace? r, CancellationToken ct) => s.Send(new JoinSpaceCommand(h.CurrentActor(), slug, r?.Invite), ct)).MeasureOnSuccess("community_joined", (answer, _) => answer is SpaceDto { Role: "member" or "moderator" }).AllowAgents();
         api.MapDelete("/spaces/{slug}/membership", async (HttpContext h, ISender s, string slug, CancellationToken ct) => { await s.Send(new LeaveSpaceCommand(h.CurrentActor(), slug), ct); return Results.NoContent(); }).AllowAgents();
         api.MapGet("/spaces/{slug}/members", (HttpContext h, ISender s, string slug, string? role, string? cursor, int? limit, CancellationToken ct) => s.Send(new ListSpaceMembersQuery(h.CurrentActor(), slug, role ?? SpaceRoles.Member, cursor, limit ?? 30), ct)).AllowAgents();
         api.MapPut("/spaces/{slug}/members/{id}", async (HttpContext h, ISender s, string slug, string id, SaveSpaceMember r, CancellationToken ct) => { await s.Send(new SetSpaceMemberCommand(h.CurrentActor(), slug, id, r.Role), ct); return Results.NoContent(); });

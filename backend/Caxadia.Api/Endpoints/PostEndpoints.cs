@@ -1,3 +1,4 @@
+using Jagveer.Platform.Runtime.Measurement;
 using Caxadia.Api.Auth;
 using Caxadia.Application;
 using Caxadia.Application.Posts;
@@ -15,11 +16,14 @@ public static class PostEndpoints
             s.Send(new GetFeedQuery(h.CurrentActor(), feed, q, author, cursor, limit ?? 20, kind, authors, replies, media ?? false) { Tag = tag, QuoteOf = quoteOf, From = from, Since = since, Team = team, Space = space }, ct)).AllowKeys("read");
         api.MapGet("/feed/highlights", async (HttpContext h, ISender s, DateTimeOffset since, int? limit, CancellationToken ct) => new { items = await s.Send(new GetHighlightsQuery(h.CurrentActor(), since, Limit: limit ?? 3), ct) });
         api.MapGet("/drafts", (HttpContext h, ISender s, string? cursor, int? limit, CancellationToken ct) => s.Send(new ListDraftsQuery(h.CurrentActor(), cursor, limit ?? 30), ct)).AllowKeys("read");
-        api.MapPost("/posts", async (HttpContext h, ISender s, CreatePost r, CancellationToken ct) => { var post = await s.Send(new CreatePostCommand(h.CurrentActor(), r, h.Request.Headers["Idempotency-Key"].FirstOrDefault()), ct); return Results.Created($"/api/posts/{post.Id}", post); }).AllowKeys("read");
+        api.MapPost("/posts", async (HttpContext h, ISender s, CreatePost r, CancellationToken ct) => { var post = await s.Send(new CreatePostCommand(h.CurrentActor(), r, h.Request.Headers["Idempotency-Key"].FirstOrDefault()), ct); return Results.Created($"/api/posts/{post.Id}", post); }).MeasureOnSuccess("post_created", (answer, _) => IsNew(answer, "post"))
+            .MeasureOnSuccess("article_published", (answer, _) => IsNew(answer, "article")).AllowKeys("read");
         api.MapPost("/posts/reads", async (HttpContext h, ISender s, CountReads r, CancellationToken ct) => { await s.Send(new CountReadsCommand(h.CurrentActor(), r.Ids), ct); return Results.NoContent(); });
         api.MapGet("/posts/{id:guid}", (HttpContext h, ISender s, Guid id, CancellationToken ct) => s.Send(new GetPostQuery(h.CurrentActor(), id), ct)).AllowKeys("read");
         api.MapGet("/posts/{id:guid}/replies", (HttpContext h, ISender s, Guid id, string? cursor, int? limit, CancellationToken ct) => s.Send(new ListRepliesQuery(h.CurrentActor(), id, cursor, limit ?? 50), ct)).AllowKeys("read");
-        api.MapPatch("/posts/{id:guid}", (HttpContext h, ISender s, Guid id, UpdatePost r, CancellationToken ct) => s.Send(new UpdatePostCommand(h.CurrentActor(), id, r), ct)).AllowKeys("read");
+        api.MapPatch("/posts/{id:guid}", (HttpContext h, ISender s, Guid id, UpdatePost r, CancellationToken ct) => s.Send(new UpdatePostCommand(h.CurrentActor(), id, r), ct))
+            .MeasureOnSuccess("post_created", (answer, arguments) => IsNew(answer, "post") && Publishes(arguments))
+            .MeasureOnSuccess("article_published", (answer, arguments) => IsNew(answer, "article") && Publishes(arguments)).AllowKeys("read");
         api.MapDelete("/posts/{id:guid}", async (HttpContext h, ISender s, Guid id, CancellationToken ct) => { await s.Send(new DeletePostCommand(h.CurrentActor(), id), ct); return Results.NoContent(); }).AllowAgents();
         api.MapPost("/posts/{id:guid}/decline", (HttpContext h, ISender s, Guid id, DeclinePost? r, CancellationToken ct) => s.Send(new DeclinePostCommand(h.CurrentActor(), id, r?.Reason), ct));
         // What the people of a team say about a draft of it.
@@ -40,5 +44,9 @@ public static class PostEndpoints
             api.MapDelete($"/posts/{{id:guid}}/{action}", async (HttpContext h, ISender s, Guid id, CancellationToken ct) => { await s.Send(new SetReactionCommand(h.CurrentActor(), id, action, false), ct); return Results.NoContent(); }).AllowAgents();
         }
         return api;
+
+        // Published, and not changed since: "Publish changes" sends the same request as the first time.
+        static bool IsNew(object? answer, string kind) => answer is PostDto { Status: "published", EditedAt: null } post && post.Kind == kind;
+        static bool Publishes(IList<object?> arguments) => arguments.OfType<UpdatePost>().Any(update => update.Status == "published");
     }
 }
