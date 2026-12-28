@@ -45,7 +45,7 @@ public sealed class ImageStorage(ICaxadiaDbContext db, IOptions<MediaOptions> op
 /// </summary>
 public sealed class ImageDownloads(ICaxadiaDbContext db, DownloadMeter meter, TimeProvider time, MediaStore store)
 {
-    /// <exception cref="DownloadLimitException">The month's downloads are used up: 429 <c>download-limit</c>.</exception>
+    /// <exception cref="ProblemException">429: the month's downloads are used up, or this visitor's share of what has no limit.</exception>
     public async Task<Stream> OpenAsync(MediaContent image, CancellationToken ct)
     {
         var workspace = await db.Workspaces.AsNoTracking().Where(w => w.Id == image.Image.WorkspaceId)

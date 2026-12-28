@@ -16,6 +16,7 @@ expect_has "Chat can be sold on its own" "$(setting Commerce__Resources__Chat --
 expect_has "Chat has time to settle its usage while a pod stops" "$api" "terminationGracePeriodSeconds: 200"
 expect_has "limits and retention reach the API, 0 included" "$public" \
   "name: RateLimits__Actor__WritesPerMinute" "name: RateLimits__Team__PostsPerHour" 'value: "600"' \
+  "name: RateLimits__VisitorDownloadsMb" 'value: "1024"' \
   "name: Retention__DeletedContentDays" 'value: "0"' "name: Retention__ExportDays" 'value: "3"' "name: Jobs__Enabled"
 expect_lacks "what isn't set is left to the app" "$api" Retention__ Media__MaxImageBytes Storage__MaxFileBytes
 for key in retention.notificationDays rateLimits.actor.writesPerMinute; do

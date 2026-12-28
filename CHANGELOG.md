@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.12.0 (2026-12-28)
+
+- **A workspace without a download limit can be protected from a single visitor.** `RateLimits:VisitorDownloadsMb` (chart
+  `config.rateLimits.visitorDownloadsMb`) is what one visitor may download at once of such a workspace, and again over 15 days. It is off by
+  default, and the same in every app that keeps files ([the settings](docs/shared-settings.md)).
+- A large file has the time to be sent to an S3-compatible store: 30 seconds, and more for its size. It was stopped after 30 seconds.
+- Profile pictures load faster: the server keeps them in memory for ten minutes.
+
 ## 4.11.4 (2026-12-28)
 
 - API keys and connected assistants aren't told either that you asked to join a Space or were removed from one.

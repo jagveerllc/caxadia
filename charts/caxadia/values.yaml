@@ -166,10 +166,11 @@ config:
     exportDays: null                # 7: a ready export can be downloaded
     chatActionDays: null            # 7: after a chat action expired
   rateLimits:
-    # Requests a minute; empty keeps the default (docs/shared-settings.md).
+    # Requests a minute, but for the last; empty keeps the default (docs/shared-settings.md).
     address: null             # 600: from one address with a key or an assistant's token
     agent: null               # 60: by one key or assistant
     sensitive: null           # 20: by one person, for things people rarely do
+    visitorDownloadsMb: null  # what one visitor may download from a workspace without a download limit; empty sets none
     # What people and teams write (docs/configuration.md#write-quotas). Empty keeps the default, 0 sets no limit.
     actor:
       writesPerMinute: null   # 30: writes by one person, API key or agent

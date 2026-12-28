@@ -8,6 +8,7 @@ using Caxadia.Application.Agents;
 using Caxadia.Application.Media;
 using Caxadia.Application.Posts;
 using Caxadia.Domain;
+using Jagveer.Platform.Runtime.Downloads;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ModelContextProtocol.Client;
@@ -339,6 +340,22 @@ public sealed partial class MediaContentTests : PostgresTest
         Assert.Equal(HttpStatusCode.NotModified, (await browser.SendAsync(again)).StatusCode);
 
         Assert.True((await social.Send(new GetFilesUsageQuery(f.Alice, "alice"))).DownloadedBytes >= 1024 * 1024 + bytes);
+    }
+
+    // Without the limit in the plan, one visitor stops at RateLimits:VisitorDownloadsMb. Nobody else does.
+    [PostgresFact]
+    public async Task OneVisitorHasAShareOfWhatHasNoLimit()
+    {
+        var f = await Seed();
+        using var app = new TestApps.Oidc(connection, accounts, "public", ("RateLimits:VisitorDownloadsMb", "512"));
+        using var browser = app.Client();
+        await PlanWith("monthly_delivery_mb", null);
+        Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync(For(app, f.Public, null))).StatusCode);
+        while (app.Services.GetRequiredService<VisitorShares>().TryTake("unknown", f.Alice.Require(), null, 1024)) { }
+        var refused = await browser.GetAsync(For(app, f.Public, null));
+        Assert.Equal(HttpStatusCode.TooManyRequests, refused.StatusCode);
+        Assert.Equal("rate-limited", (await refused.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+        Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync(For(app, f.Public, f.Alice))).StatusCode);
     }
 
     [PostgresFact]

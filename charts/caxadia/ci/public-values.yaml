@@ -23,6 +23,7 @@ config:
     deletedContentDays: 0
     exportDays: 3
   rateLimits:
+    visitorDownloadsMb: 1024
     actor: { writesPerMinute: 0, postsPerHour: 60 }
     team: { postsPerHour: 600 }
 secrets:
