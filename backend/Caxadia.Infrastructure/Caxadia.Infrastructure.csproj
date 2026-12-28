@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk"><ItemGroup><PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" /><ProjectReference Include="../Caxadia.Application/Caxadia.Application.csproj" /><PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" /><PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.16" /><PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16" /><PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.16" /><PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.16" /><PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" /><PackageReference Include="SkiaSharp" Version="4.159.0" /><PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" /></ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Jagveer.Platform.Contracts" Version="[0.1.2]" />
-    <PackageReference Include="Jagveer.Platform.Accounts.Client" Version="[0.1.2]" />
+    <PackageReference Include="Jagveer.Platform.Contracts" Version="[0.1.3]" />
+    <PackageReference Include="Jagveer.Platform.Accounts.Client" Version="[0.1.3]" />
   </ItemGroup>
 </Project>

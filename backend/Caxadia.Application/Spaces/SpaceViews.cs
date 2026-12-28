@@ -17,7 +17,10 @@ public sealed class SpaceViews(ICaxadiaDbContext db, ContentAccess access, Site 
         var (ids, self) = (spaces.Select(s => s.Id).ToList(), actor.ProfileId);
         var counts = (await db.SpaceMembers.Where(m => ids.Contains(m.SpaceId)).GroupBy(m => new { m.SpaceId, m.Role }).Select(g => new { g.Key.SpaceId, g.Key.Role, Count = g.Count() }).ToListAsync(ct))
             .ToDictionary(c => (c.SpaceId, c.Role), c => c.Count);
-        var roles = self is null ? [] : await db.SpaceMembers.Where(m => m.AuthorId == self && ids.Contains(m.SpaceId)).ToDictionaryAsync(m => m.SpaceId, m => m.Role, ct);
+        // Everybody can see who is in a Space, but only the moderators and the person who asked to join or was removed.
+        var roles = self is null ? [] : await db.SpaceMembers
+            .Where(m => m.AuthorId == self && ids.Contains(m.SpaceId) && (!actor.IsDelegated || SpaceRoles.In.Contains(m.Role)))
+            .ToDictionaryAsync(m => m.SpaceId, m => m.Role, ct);
         var managed = self is null ? [] : await access.ManagedSpaces(actor).Where(s => ids.Contains(s.Id)).Select(s => s.Id).ToListAsync(ct);
         var moderated = self is null ? [] : await access.ModeratedSpaces(actor).Where(s => ids.Contains(s.Id)).Select(s => s.Id).ToListAsync(ct);
         return spaces.Select(s =>

@@ -384,6 +384,10 @@ public sealed class SpaceTests : SocialTest
         Assert.Empty(await In(key, club));
         Assert.Equal("Through a key", (await Write(key, garden, "Through a key")).Body);
         Assert.Equal(404, await Status(() => Write(key, club, "Through a key")));
+        // That bob is in an open Space is for all to see. That he was removed is between him and the moderators.
+        Assert.Equal((SpaceRoles.Member, SpaceRoles.Member), ((await Space(bob)).Role, (await Space(key)).Role));
+        await Remove(alice, bob);
+        Assert.Equal((SpaceRoles.Removed, null), ((await Space(bob)).Role, (await Space(key)).Role));
     }
 
     [PostgresFact]

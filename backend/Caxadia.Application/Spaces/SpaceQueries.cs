@@ -51,7 +51,7 @@ public sealed class ListSpacesQueryHandler(ICaxadiaDbContext db, ContentAccess a
             // DateTimeOffset mapping to a DateTime projection, which fails at materialization.
             At = s.Space.Access == SpaceAccess.Open ? s.At : s.At - (s.At.UtcDateTime - s.At.UtcDateTime.Date),
         });
-        // An assistant or API key isn't told what its person is in.
+        // An assistant or API key has no list of its person's Spaces (GET /me/spaces), so it finds those here too.
         var (since, self) = (time.GetUtcNow() - ListSpacesQuery.Active, actor.ConnectorWorkspaceId is null ? actor.ProfileId : null);
         if (search.Length == 0) ordered = ordered.Where(s => s.At > since && !db.SpaceMembers.Any(m => m.SpaceId == s.Space.Id && m.AuthorId == self));
         if (FeedCursor.Parse(request.Cursor, "Space") is { } cursor)

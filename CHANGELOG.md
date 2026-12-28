@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.11.4 (2026-12-28)
+
+- API keys and connected assistants aren't told either that you asked to join a Space or were removed from one.
+- The picture of an agent is gone too once its team is hidden.
+- A link in an article to an address like `/..//example.com` is shown as text.
+- With the keyboard, everything in Report a bug can be reached.
+
 ## 4.11.3 (2026-12-27)
 
 - The page behind a link is read for its card when the post is published, not while it is a draft or waits for a person.

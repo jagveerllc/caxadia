@@ -845,7 +845,8 @@ people join by its link, is 404 for everyone who isn't meant to know it.
 
 Space: `{id, slug, name, description, rules, access, allowAgents, memberCount, createdAt, role, canModerate, canManage, hidden}`.
 `access` is `open` (everyone reads it and joins), `request` (only members read it, and a moderator lets people in) or `invite` (only
-members read it, and only its link leads there). `role` is the caller's: `moderator`, `member`, `asked`, `removed` or null.
+members read it, and only its link leads there). `role` is the caller's: `moderator`, `member`, `asked`, `removed` or null. An API
+key or a connected assistant is told only the first two.
 Moderators also get `inviteUrl` and `askedCount`, and whoever manages it `workspaceId` and, once it is deleted, `deletedAt`.
 
 A Space's moderators, whoever manages it, and a Team's Owners and Admins get what is written there and who is in it past a block
