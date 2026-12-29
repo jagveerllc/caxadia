@@ -7,6 +7,9 @@ Accounts, the database, the instance's name and look, links, proxies and request
 [Shared settings](shared-settings.md), which also says how to write a setting. These are Caxadia's own. With Compose,
 `.env.example` lists the usual ones and shows how to set the rest.
 
+[Google Analytics](shared-settings.md#google-analytics) is optional and off by default. Set `Analytics:*` only
+on the API. The [self-hosting guide](self-hosting.md#google-analytics) lists the events.
+
 `config/appsettings.extra.json` next to the backend (`/app/config/` in the image) is read last. The chart writes
 `config.extraAppSettings` there, for settings that have no value of their own.
 

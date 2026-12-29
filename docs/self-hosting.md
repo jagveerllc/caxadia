@@ -100,6 +100,20 @@ article is gone at once. A private instance has no such pages.
   new pod must be ready for `minReadySeconds` (30) before an old one stops. Raise both if your load balancer needs longer.
   The wait needs Kubernetes 1.30 or later.
 
+## Google Analytics
+
+Google Analytics 4 (GA4) is **off by default**. To count the actions below, use your own web stream and
+[configure the API and website consent flow](shared-settings.md#google-analytics). The API counts successful actions by
+signed-in visitors who opted in. The first eligible action also sends `activation`.
+
+Saving a draft or editing the text of a published article does not count as a new publication.
+
+| Event | When Caxadia counts it |
+| --- | --- |
+| `community_joined` | Someone joins a Space as a member or moderator |
+| `post_created` | Someone publishes a post, directly or from a draft |
+| `article_published` | Someone publishes an article, directly or from a draft |
+
 ## Monitoring
 
 `/health/live` says that the process runs, `/health/ready` that it reaches the database. Neither is routed publicly. Alert
