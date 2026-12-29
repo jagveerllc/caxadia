@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "id": "caxadia",
+  "topology": "standard",
+  "s3": true,
+  "visibility": true,
+  "resource": "chat",
+  "defaults": {
+    "chat": true
+  },
+  "requiredServices": [
+    "api",
+    "web",
+    "database"
+  ],
+  "capabilities": {
+    "connectors": {
+      "requires": [],
+      "services": [
+        "accounts"
+      ]
+    },
+    "chat": {
+      "requires": [],
+      "services": [
+        "model"
+      ]
+    },
+    "apiKeys": {
+      "requires": [],
+      "services": []
+    },
+    "mcp": {
+      "requires": [],
+      "services": []
+    },
+    "linkPreviews": {
+      "requires": [],
+      "services": []
+    },
+    "push": {
+      "requires": [],
+      "services": []
+    }
+  }
+}
