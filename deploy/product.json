@@ -36,6 +36,7 @@
     },
     {
       "scope": "caxadia.post",
+      "warning": "publish",
       "label": "Publish posts and replies directly",
       "teamFeature": "team_publishing"
     }
