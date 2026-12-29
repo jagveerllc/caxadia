@@ -45,11 +45,13 @@ bearer that doesn't authenticate (unknown, expired, revoked) is 401 on `/api` (e
 ## Configuration and authentication
 
 `GET /config` (anonymous, on private instances too) is what the web app loads first. It holds no secrets: `{app: {name,
-version}, signIn, account, customization, bugReports, textOnlyBugReports, settings: {visibility, ai, connections, shortPostCharacters, media:
+version}, signIn, account, customization, bugReports, textOnlyBugReports, supportAnswersBugReports, settings: {visibility, ai, connections,
+shortPostCharacters, media:
 {maxImagesPerPost, maxImageBytes, maxAltTextCharacters, requireAltText}}}`. `signIn` says where and as which client people
 sign in, `account` is the address of the account center, and `customization` is what the operator set for the instance: its
 name, look, links, menus and [features](shared-settings.md#features). `bugReports` says whether bug reports are open.
-When `textOnlyBugReports` is true, skip screenshots, browser logs and page details.
+When `textOnlyBugReports` is true, skip screenshots, browser logs and page details. When `supportAnswersBugReports` is
+true, they go to Support, not to a mailbox.
 
 `GET /manifest.webmanifest` (anonymous) has the instance's name, colors and icons, with which a browser installs it as an app.
 
