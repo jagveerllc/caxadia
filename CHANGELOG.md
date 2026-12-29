@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Signed images recheck visibility before reuse. Private Team replies and Space invitations stay out of public report context.
+
 ## 4.13.0 (2026-12-29)
 
 - **An installation with a website of its own can count a few actions with Google Analytics**, for people who accepted it there. It is off

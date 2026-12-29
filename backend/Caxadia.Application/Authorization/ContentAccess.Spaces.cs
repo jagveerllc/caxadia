@@ -19,7 +19,8 @@ public sealed partial class ContentAccess
     {
         if (actor.ConnectorWorkspaceId is not null) return Spaces().Where(s => s.Access == SpaceAccess.Open);
         var (joined, managed) = (JoinedSpaces(actor), ManagedSpaces(actor).Select(s => s.Id));
-        return Spaces().Where(s => s.Access != SpaceAccess.Invite || s.InviteCode == invite || joined.Contains(s.Id) || managed.Contains(s.Id));
+        return Spaces().Where(s => s.Access != SpaceAccess.Invite ||
+            invite != null && s.InviteCode == invite || joined.Contains(s.Id) || managed.Contains(s.Id));
     }
 
     /// <summary>The Spaces the actor is in, whose posts they read.</summary>

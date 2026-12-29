@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using Caxadia.Application;
+using Caxadia.Application.Spaces;
+using Caxadia.Domain;
 using Jagveer.Platform.Contracts.Accounts;
 using Jagveer.Platform.Runtime.Accounts;
 using Microsoft.EntityFrameworkCore;
@@ -65,6 +67,32 @@ public sealed class ReportTests : Social.SocialTest
         })
             Assert.Null(await Copy(reporter, kind, id));
         Assert.Null(await social.Service<IReportableContent>().CopyAsync("post", "not-an-id", "outsider", default));
+    }
+
+    [PostgresFact]
+    public async Task AnInviteIsNotReportAccessAndASpaceModeratorCannotOverrideAPlatformHold()
+    {
+        var (owner, member, stranger) = (await Person("owner"), await Person("member"), await Person("stranger"));
+        var space = await social.Send(new CreateSpaceCommand(owner,
+            new CreateSpace("garden", "Garden", "Seeds", "Be kind", SpaceAccess.Invite, false, null)));
+        var invite = new Uri(space.InviteUrl!).Fragment["#invite=".Length..];
+        Assert.Null(await Copy(stranger, "space", invite));
+        Assert.Null(await Copy(stranger, "space", space.Id.ToString()));
+        await social.Send(new JoinSpaceCommand(member, "garden", invite));
+        await social.Send(new SetSpaceMemberCommand(owner, "garden", member.Require(), SpaceRoles.Moderator));
+        var copy = await Copy(member, "space", space.Id.ToString());
+        Assert.NotNull(copy);
+        Assert.DoesNotContain(invite, copy.Url);
+        Assert.DoesNotContain(invite, copy.Text);
+        var content = social.Service<IReportableContent>();
+        foreach (var hidden in new[] { true, true, false })
+        {
+            await content.SetHiddenAsync(new ReportDecision(1, "space", space.Id.ToString(), null, hidden, DateTimeOffset.UtcNow), default);
+            await db.SaveChangesAsync();
+            db.ChangeTracker.Clear();
+            Assert.Equal(hidden, await Copy(member, "space", space.Id.ToString()) == null);
+            Assert.Null(await Copy(stranger, "space", space.Id.ToString()));
+        }
     }
 
     [PostgresFact]

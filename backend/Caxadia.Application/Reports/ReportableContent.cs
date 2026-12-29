@@ -52,7 +52,7 @@ public sealed class ReportableContent(ICaxadiaDbContext db, ContentAccess access
             Author = await Owner(await db.Authors.Where(a => a.Id == post.AuthorId).Select(a => a.WorkspaceId).SingleAsync(ct), ct),
             Title = post.Title,
             Text = post.Body,
-            Context = post.ReplyToId is { } replyTo ? await visible.Where(p => p.Id == replyTo).Select(p => p.Body).SingleOrDefaultAsync(ct) : null,
+            Context = post.ReplyToId is { } replyTo ? await visible.Where(p => p.Id == replyTo && p.Audience != "team").Select(p => p.Body).SingleOrDefaultAsync(ct) : null,
             Images = await Copy(attached, ct),
         };
     }

@@ -125,6 +125,24 @@ article is gone at once. A private instance has no such pages.
   new pod must be ready for `minReadySeconds` (30) before an old one stops. Raise both if your load balancer needs longer.
   The wait needs Kubernetes 1.30 or later.
 
+## Operator cutover
+
+This release keeps the current Accounts reporting path. Before transferring report decisions, deploy matching
+versions of Administration, Accounts and the shared runtime with support for `AdministrationSupport`.
+Keep a monitored fallback, pause obsolete writers and reconcile every hidden item, decision version and appeal.
+
+- Configure the private queue for this instance with `post` and `space`. Set `AdministrationSupport__Enabled=true`,
+  `AdministrationSupport__Origin` and the two indexed `AdministrationSupport__ItemKinds` on the backend only.
+  Supply `AdministrationSupport__ServiceKey` from a Secret reference. Use a dedicated HTTPS origin and a unique
+  key for this instance. Keep person, Team and agent visibility on the Accounts profile feed.
+- Rehearse with a public reply, an article with an image and an invitation-only Space. Check denial on the original
+  page, public reader, search results and a saved media URL with its old ETag. Purge older cached variants.
+  A person without membership must receive no private invite copy or Team-only post. Confirm the Space moderator
+  still manages local posts without seeing operator cases.
+- Require an applied receipt per restricted item. Retry the feed, release an item with its author's profile still
+  hidden and confirm it remains unavailable. Confirm the independent reviewer can restore eligible content.
+  After the first new decision, freeze and reconcile before switching authority again.
+
 ## Google Analytics
 
 Google Analytics 4 (GA4) is **off by default**. To count the actions below, use your own web stream and

@@ -623,8 +623,8 @@ tampered signature and every refusal are the same 404 as an unknown image.
 The content route answers with `X-Content-Type-Options: nosniff`,
 `Content-Disposition: inline`, `Content-Security-Policy: default-src 'none';
 sandbox`, `Referrer-Policy: no-referrer` and an `ETag` (`If-None-Match` gets 304 after the same check).
-Signed: `Cache-Control: private, max-age=<seconds left, at most 3600>`.
-Unsigned: `public, no-cache`, so any cache revalidates every use. Refusals are
+Signed responses use `Cache-Control: private, no-cache`. Unsigned responses use `public, no-cache`.
+Both require a new authorization check before every reuse, including after a moderation decision. Refusals are
 `no-store`.
 
 | `type` | Status | When |
@@ -890,6 +890,11 @@ person, Team or agent, or `space`. `category` is `spam`, `harassment`, `unsafe`,
 `other`, which needs a `reason`. The report goes to Accounts with a copy of what the person sees, and
 [its moderators decide](workspaces.md#moderation). What the person can't see is 404, and so is a team-only post. Reporting
 your own profile or post is 400 `own-content`, and more than 20 reports a day 429 `too-many-reports`.
+
+Replies and articles use `post`. A Space invitation alone gives no reporting rights. A current member can
+report their Space without including the invitation code in its address. A Space moderator can remove posts
+under the Space's own rules. That role grants no platform review access and cannot override a platform hold.
+See the [operator cutover checks](self-hosting.md#operator-cutover).
 
 ## Notifications
 

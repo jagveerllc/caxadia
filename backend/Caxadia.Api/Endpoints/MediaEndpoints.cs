@@ -46,17 +46,14 @@ public static class MediaEndpoints
     }
 
     private static async Task<IResult> Content(
-        HttpContext h, ISender sender, ImageDownloads downloads, TimeProvider time, Guid id, string? v, string? c, string? e, [FromQuery(Name = "s")] string? signature, CancellationToken ct)
+        HttpContext h, ISender sender, ImageDownloads downloads, Guid id, string? v, string? c, string? e, [FromQuery(Name = "s")] string? signature, CancellationToken ct)
     {
         var content = await sender.Send(new GetMediaContentQuery(id, v, e, signature, c), ct);
         var known = Matches(h.Request.Headers.IfNoneMatch, content.ETag);
         var stream = known ? null : await downloads.OpenAsync(content, ct);
         var headers = h.Response.Headers;
-        // Signed: only this viewer's browser keeps it, never past the signature. Unsigned (anonymous, public instance):
-        // any cache may keep it, but asks again every time, so the access check runs on every use.
-        headers.CacheControl = content.SignedUntil is { } until
-            ? $"private, max-age={Math.Clamp(until - time.GetUtcNow().ToUnixTimeSeconds(), 0, 3600)}"
-            : "public, no-cache";
+        // A valid signature identifies the viewer. It cannot extend access after a block, removal or suspension.
+        headers.CacheControl = content.SignedUntil.HasValue ? "private, no-cache" : "public, no-cache";
         headers.ETag = content.ETag;
         headers.ContentDisposition = "inline";
         headers.ContentSecurityPolicy = ContentSecurityPolicy;

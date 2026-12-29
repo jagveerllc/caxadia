@@ -185,7 +185,8 @@ public sealed partial class MediaContentTests : PostgresTest
         var cache = response.Headers.CacheControl!;
         Assert.True(cache.Private);
         Assert.False(cache.NoStore || cache.Public);
-        Assert.InRange(cache.MaxAge!.Value.TotalSeconds, 1500, 1800);
+        Assert.True(cache.NoCache);
+        Assert.Null(cache.MaxAge);
         Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
         Assert.Equal("default-src 'none'; sandbox", Assert.Single(response.Headers.GetValues("Content-Security-Policy")));
         Assert.Equal("inline", response.Content.Headers.ContentDisposition?.DispositionType);
@@ -201,6 +202,30 @@ public sealed partial class MediaContentTests : PostgresTest
         using var blocked = new HttpRequestMessage(HttpMethod.Get, For(app, f.Public, f.Erin));
         blocked.Headers.IfNoneMatch.Add(etag);
         Assert.Equal(HttpStatusCode.NotFound, (await browser.SendAsync(blocked)).StatusCode);
+    }
+
+    [PostgresFact]
+    public async Task ExistingSignedAndUnsignedLinksRecheckVisibilityBeforeAnsweringConditionalRequests()
+    {
+        var f = await Seed();
+        using var app = new TestApps.Oidc(connection, accounts, "public");
+        using var browser = app.Client();
+        var id = (await db.MediaObjects.AsNoTracking().SingleAsync(m => m.Id == f.Public)).PostId!.Value;
+        var links = new[] { For(app, f.Public, f.Bob), For(app, f.Public, null) };
+        var prior = await browser.GetAsync(links[0]);
+        prior.EnsureSuccessStatusCode();
+        foreach (var hidden in new[] { true, true, false })
+        {
+            accounts.Decide("post", id.ToString(), hidden);
+            await app.Services.RunAccountsJobs();
+            foreach (var link in links)
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, link);
+                request.Headers.IfNoneMatch.Add(prior.Headers.ETag!);
+                var response = await browser.SendAsync(request);
+                Assert.Equal(hidden ? HttpStatusCode.NotFound : HttpStatusCode.NotModified, response.StatusCode);
+            }
+        }
     }
 
     [PostgresFact]
