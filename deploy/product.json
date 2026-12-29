@@ -15,5 +15,11 @@
   ],
   "meters": [
     "caxadia.ai_tokens"
-  ]
+  ],
+  "paidFeatures": [
+    "paid_badge"
+  ],
+  "meterUnits": {
+    "caxadia.ai_tokens": "token"
+  }
 }
