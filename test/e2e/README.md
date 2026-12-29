@@ -4,8 +4,7 @@ Playwright drives the whole Compose stack (nginx, the API and PostgreSQL) in Chr
 for Accounts and its identity provider. The suite runs on a private and on a public instance. CI runs the private one
 on every push to `main`.
 
-From the repository root, with Docker and Node.js 22.22.3+ (22.x) or 24.15+ (24.x), and the shared packages' npm login
-([CONTRIBUTING](../../CONTRIBUTING.md#development-setup)):
+From the repository root, with Docker and Node.js 22.22.3+ (22.x) or 24.15+ (24.x):
 
 ```bash
 (cd spa/caxadia && npm ci)                    # the stand-in is in @jagveerllc/platform

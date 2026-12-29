@@ -3,7 +3,7 @@
 ## 4.14.0 (2026-12-29)
 
 - Use the shared 0.1.7 backend, worker and browser packages together. The
-  [optional Support integration](docs/self-hosting.md#operator-cutover) for reports and decisions is off by default.
+  [optional Support integration](docs/self-hosting.md#reports) for reports and decisions is off by default.
 - Signed images recheck visibility before reuse. Private Team replies and Space invitations stay out of public report context.
 
 ## 4.13.0 (2026-12-29)

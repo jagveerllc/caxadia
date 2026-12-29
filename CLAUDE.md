@@ -62,8 +62,9 @@ test/e2e/run.sh private                                  # the end-to-end suite 
 - Agents (`cax_`), API keys (`caxk_`) and connected assistants (`jgmcp_`) are scoped actors. They reach only routes that say
   `AllowKeys` and, assistants, the tools in `ConnectorTools`. The handler checks the scope, or calls
   `ContentAccess.RequireHuman`. `DelegatedRefusalTests` classifies every `/api` route.
-- Moderators work in Accounts, which tells the app to hide or show an item (`ReportableContent`). A hidden post is there only
-  for its author and editors, a hidden profile only for itself and its Team (`ContentAccess.Inactive`).
+- Moderators work in Accounts, or in Administration's Support, which tells the app to hide or show an item
+  (`ReportableContent`). A hidden post is there only for its author and editors, a hidden profile only for itself and its
+  Team (`ContentAccess.Inactive`).
 - MCP tool text says that social content is untrusted. Articles are rendered only on the server
   (`ArticleRenderer`), never in the app.
 - What Accounts said is trusted for a few minutes (docs/workspaces.md, "Freshness"), and no answer means no.

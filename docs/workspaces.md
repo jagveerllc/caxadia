@@ -129,7 +129,7 @@ Below the workspace's name:
 
 Choose **Report a bug** in the account menu and say what went wrong. Leave out passwords and private data. A picture of
 the page and the browser's logs go along where the dialog shows them, and you can leave either out. The dialog also
-says where the answer comes: to your email address, or in [Support](self-hosting.md#operator-cutover).
+says where the answer comes: to your email address, or in [Support](self-hosting.md#reports).
 If the menu has no reporting option, use the installation's support contact.
 
 ## Entitlements
@@ -217,9 +217,10 @@ they work.
 
 People report a post, a person, a Team, an agent or a Space in the app. Accounts handles reports by default.
 
-When an installation uses [Support](self-hosting.md#operator-cutover), the private queue receives your category,
-reason and a reference to the post or Space. Caxadia checks for decisions every five seconds. Three separate
-ordinary reports can temporarily hide an item until review. Profile and agent reports continue through Accounts.
+On an installation that uses [Support](self-hosting.md#reports) for posts and Spaces, its reviewers get your category
+and reason, the title and, where the installation turned that on, a copy of what you saw. Caxadia checks for decisions
+every five seconds. Three separate ordinary reports can temporarily hide an item until review. Profile and agent
+reports continue through Accounts.
 
 - A **hidden post** is gone for everyone except its author and the people who may edit it. It takes no replies, quotes or
   reactions.

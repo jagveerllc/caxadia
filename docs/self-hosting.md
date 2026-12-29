@@ -125,36 +125,22 @@ article is gone at once. A private instance has no such pages.
   new pod must be ready for `minReadySeconds` (30) before an old one stops. Raise both if your load balancer needs longer.
   The wait needs Kubernetes 1.30 or later.
 
-## Operator cutover
+## Reports
 
-Upgrade the API, worker and browser together. Two more variables, set on the backend and the worker, are off by default:
+People report posts, Spaces, people, Teams, agents and bugs. Accounts takes these reports, unless you
+[send them to Administration's Support](shared-settings.md#reports) instead. Caxadia's kinds for Support are `post`, which is also for
+replies and articles, and `space`. Set all of it on the `backend`:
 
-- `AdministrationSupport__SendCopies=true` sends reviewers a copy of what was reported, and the picture, browser logs and
-  page of a bug report. Without it they get the title and ID of an item, and only the text of a bug report.
-- `AdministrationSupport__AllowPrivateHttp=true` accepts an `http` origin. Use it only inside a cluster whose network
-  policy admits nobody but the apps.
+```text
+AdministrationSupport__ItemKinds__0=post
+AdministrationSupport__ItemKinds__1=space
+```
 
-Configure independent `Support.Review` and `Support.Ownership` credentials for workspace-backed cases.
-Check that an independent reviewer can see the queue and a current owner can discover the decision and
-appeal. Use a unique queue key of 32–64 random bytes encoded in single-line Base64. The selected queue
-also receives bug reports. Isolate the database and all public serving paths during feed replay.
-Before reopening traffic, verify the final feed acknowledgement and the actual visibility of every item.
-
-Accounts handles reports by default. Before transferring report decisions, deploy matching
-versions of Administration, Accounts and the shared runtime with support for `AdministrationSupport`.
-Keep a monitored fallback, pause obsolete writers and reconcile every hidden item, decision version and appeal.
-
-- Configure the private queue for this instance with `post` and `space`. Set `AdministrationSupport__Enabled=true`,
-  `AdministrationSupport__Origin` and the two indexed `AdministrationSupport__ItemKinds` on the backend only.
-  Supply `AdministrationSupport__ServiceKey` from a Secret reference. Use a dedicated HTTPS origin and a unique
-  key for this instance. Keep person, Team and agent visibility on the Accounts profile feed.
-- Rehearse with a public reply, an article with an image and an invitation-only Space. Check denial on the original
-  page, public reader, search results and a saved media URL with its old ETag. Purge older cached variants.
-  A person without membership must receive no private invite copy or Team-only post. Confirm the Space moderator
-  still manages local posts without seeing operator cases.
-- Require an applied receipt per restricted item. Retry the feed, release an item with its author's profile still
-  hidden and confirm it remains unavailable. Confirm the independent reviewer can restore eligible content.
-  After the first new decision, freeze and reconcile before switching authority again.
+- A post for a Team's members only can't be reported, so Support never gets a copy of one. A reported Space goes there without its
+  invitation code.
+- Moderators of a Space still remove posts there under its own rules. They don't see the installation's cases.
+- A hidden post also leaves search, feeds and the reader pages, and its pictures stop opening. It stays hidden while either its own
+  decision or one about its author holds.
 
 ## Google Analytics
 
