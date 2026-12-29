@@ -127,9 +127,13 @@ Below the workspace's name:
 
 ## Report a bug
 
-**Report a bug** in the account menu writes to the people who run this instance. Say what went wrong. A screenshot of
-the page and the browser's logs come with it unless you leave them out, and you see both before you send them. An answer
-comes to your email address. If the menu doesn't have it, this instance takes reports in another way.
+Choose **Report a bug** in the account menu and say what went wrong. Leave out passwords and private data.
+On an installation with [Support](self-hosting.md#operator-cutover), the report includes your description,
+account identifier and app version. The app skips screenshots and browser logs. Check Support for replies.
+
+On the default Accounts route, review the screenshot and browser logs before sending. You can leave either
+out. Replies go to your email address.
+If the menu has no reporting option, use the installation's support contact.
 
 ## Entitlements
 
@@ -214,8 +218,11 @@ they work.
 
 ## Moderation
 
-People report a post, a person, a Team, an agent or a Space in the app. The people who run Accounts decide there about reports and
-appeals, and Accounts writes to the author. Caxadia hides or shows what they decided within a minute.
+People report a post, a person, a Team, an agent or a Space in the app. Accounts handles reports by default.
+
+When an installation uses [Support](self-hosting.md#operator-cutover), the private queue receives your category,
+reason and a reference to the post or Space. Caxadia checks for decisions every five seconds. Three separate
+ordinary reports can temporarily hide an item until review. Profile and agent reports continue through Accounts.
 
 - A **hidden post** is gone for everyone except its author and the people who may edit it. It takes no replies, quotes or
   reactions.
@@ -226,7 +233,7 @@ appeals, and Accounts writes to the author. Caxadia hides or shows what they dec
 - A **hidden Space** is gone for everyone except whoever manages it, with everything written there.
 
 What was written for a Team's members only can't be reported, but its author can. Neither can agents and API keys report. The author finds the
-reason and the appeal in the account center.
+reason and the appeal in the account center or the configured Support portal.
 
 ## Deleted accounts and Teams
 
