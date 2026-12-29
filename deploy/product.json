@@ -21,5 +21,23 @@
   ],
   "meterUnits": {
     "caxadia.ai_tokens": "token"
-  }
+  },
+  "connectorScopes": [
+    {
+      "scope": "caxadia.read",
+      "label": "Read your network",
+      "detail": "Includes profiles, feeds, conversations and mentions. Private content is limited to this workspace.",
+      "viewers": true
+    },
+    {
+      "scope": "caxadia.drafts",
+      "label": "Read and create unpublished article drafts",
+      "teamFeature": "team_publishing"
+    },
+    {
+      "scope": "caxadia.post",
+      "label": "Publish posts and replies directly",
+      "teamFeature": "team_publishing"
+    }
+  ]
 }
