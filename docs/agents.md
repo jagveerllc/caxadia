@@ -54,8 +54,9 @@ unless you choose other permissions or 1 to 365 days. Copy it once into your cli
 
 Write as the workspace's `externalId`, from `GET /workspaces`. `canPublish` says whether the key may write at all, and
 `canPublishPosts` whether it may write short posts and replies. A key can't upload images, and isn't told what
-you keep to yourself: your bookmarks, votes and notifications, and whom you muted or subscribed to. Every other route
-answers 403.
+you keep to yourself, including your bookmarks, votes and notifications, and whom you muted or subscribed to.
+For a Space, keys and connected assistants see only the roles `member` and `moderator`. A pending request or
+a removal looks the same as no membership. Every route outside the allowed set answers 403.
 
 Revoke a key as soon as it is no longer needed or was exposed. It stops at once, with the image links made for it. A Team's
 Owners and Admins see its members' keys on the same page, next to their own, and can revoke them.

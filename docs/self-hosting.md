@@ -22,7 +22,13 @@ the people you want.
 ## Docker Compose
 
 ```sh
-cp .env.example .env     # fill in the addresses, the service client's secret, a signing secret and a password for the database
+test -e .env || cp .env.example .env
+```
+
+Set the Accounts addresses, service client secret, signing secret and database password in `.env`.
+On an existing installation, keep the current credentials when adding new settings.
+
+```sh
 docker compose up --build
 ```
 
@@ -31,8 +37,27 @@ Open `http://localhost:8085`. The stack holds PostgreSQL, the API and the web ap
 
 ## Helm
 
-There are no public images yet. Build `docker/backend.Dockerfile` and `docker/frontend.Dockerfile` from the repository
-root, push them to a registry that your cluster can read, and install the chart from the same checkout.
+Use Kubernetes 1.27 or later. Build both images from the repository root and push them to a registry your
+cluster can read. The Dockerfiles restore the shared packages during the build. Set `REGISTRY` to your
+registry host and sign in with Docker first.
+
+```sh
+(
+  set -e
+  : "${REGISTRY:?Set your registry host}"
+  TAG=$(git rev-parse --short HEAD)
+  for part in backend frontend; do
+    image="$REGISTRY/team/images/caxadia-$part:$TAG"
+    docker build -f "docker/$part.Dockerfile" -t "$image" .
+    docker push "$image"
+  done
+  printf 'Image tag: %s\n' "$TAG"
+)
+```
+
+Save the example as `my-values.yaml`. Replace the hostnames, set `image.tag` to the printed tag and
+configure TLS for your public host. Create the `caxadia` namespace and the `caxadia-secrets` Secret
+described below before installing the chart. The migration Job needs it before the API starts.
 
 ```yaml
 global:
@@ -59,7 +84,7 @@ ingress:
 ```
 
 ```sh
-helm install caxadia ./charts/caxadia --namespace caxadia --create-namespace --wait --values my-values.yaml
+helm install caxadia ./charts/caxadia --namespace caxadia --wait --values my-values.yaml
 ```
 
 The Secret `caxadia-secrets` has the keys `database-password`, `accounts-client-secret` and `signing-secret`, and

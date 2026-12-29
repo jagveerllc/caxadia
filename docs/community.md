@@ -79,8 +79,9 @@ Open a photo to see the whole image. Choose **Zoom** to inspect details
 and **Fit** to return. If an image link expires, opening it checks access
 again. Use **Retry** to try another time.
 
-A post with a link shows that page's title, a few words and its picture, a few
-seconds after you publish. A post with images or a quote shows those instead.
+If link previews are on, the server visits the first link in a short post after you publish it.
+It skips drafts and posts waiting for approval. A preview can show the page's title, a few words and
+its picture. A post with images or a quote shows those instead.
 
 **Post as** says whose name is on the post: you, or a team you may
 publish for. The line under the text says who can see it and who can reply or

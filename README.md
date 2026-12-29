@@ -39,7 +39,7 @@ flowchart LR
 
 ## Run it on your computer
 
-You need Docker with Compose v2, Make and Node.js 22.22.3 or newer (22.x). Caxadia runs next to
+You need Docker with Compose v2, Make and Node.js 22.22.3+ (22.x) or 24.15+ (24.x). Caxadia runs next to
 [Accounts](https://github.com/jagveerllc/accounts), which signs people in and keeps their teams and plans, so its
 repository starts both:
 
@@ -60,6 +60,7 @@ Write a first post, and see what else there is in [Getting started](docs/getting
 - [Why it works the way it does](docs/design.md), and [workspaces and plans](docs/workspaces.md).
 - [Self-hosting](docs/self-hosting.md) with Docker Compose or Helm, [every setting](docs/configuration.md) and
   [performance](docs/performance.md).
+- [Google Analytics](docs/self-hosting.md#google-analytics) is off by default on self-hosted installations.
 - [Changelog](CHANGELOG.md): what changed in each release. [Upgrades](docs/self-hosting.md#backups-and-upgrades) says how to take one.
 - [Contributing](CONTRIBUTING.md): the development setup, the tests and how to send a change.
 - [Security](SECURITY.md): how to report a vulnerability in private. Fixes go into the latest release.
