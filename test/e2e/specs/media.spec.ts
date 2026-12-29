@@ -143,7 +143,8 @@ test('3–4. a team-only image: refused to outsiders, and to a member once remov
   const bobsUrl = (await bob.api.ok('GET', `/posts/${post.id}`)).post.media[0].url as string;
   expect(new URL(bobsUrl, APP).searchParams.get('v')).toBe(bob.id);
   const image = await expectImage(bobsUrl);
-  expect(image.headers.get('cache-control')).toMatch(/^private, max-age=\d+$/);
+  // A browser asks again each time, so that a hidden picture is gone at once.
+  expect(image.headers.get('cache-control')).toBe('private, no-cache');
 
   await expectNotFound(mallory.api, post);
   await expectRefused(unsigned(bobsUrl));
