@@ -65,7 +65,7 @@ describe('Chat', () => {
   let root: HTMLElement;
   const account = {
     usage: 'https://account.example/usage',
-    upgrade: 'https://account.example/billing',
+    upgrade: 'https://account.example/plans',
     manageWorkspace: 'https://account.example/members',
   };
 
@@ -199,7 +199,7 @@ describe('Chat', () => {
       { status: 402, statusText: 'Payment Required' }
     );
     await show();
-    expect(find('chat-proposal')!.querySelector('a[href*="/billing"]')).not.toBeNull();
+    expect(find('chat-proposal')!.querySelector('a[href*="/plans"]')).not.toBeNull();
   });
 
   it('dismisses a proposal without applying it', async () => {
@@ -344,7 +344,7 @@ describe('Chat', () => {
 
   it.each([
     ['role-not-allowed', 'You’re a Viewer in Alice', 'https://account.example/members'],
-    ['feature-not-included', 'doesn’t include Chat', 'https://account.example/billing'],
+    ['feature-not-included', 'doesn’t include Chat', 'https://account.example/plans'],
     ['purchase-required', 'separate purchase', 'https://account.example/chat'],
     ['accounts-unavailable', 'Try again shortly', null],
     [null, 'Chat is off on this network', null],
