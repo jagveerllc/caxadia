@@ -1,10 +1,11 @@
 # Changelog
 
-## Unreleased
+## 4.14.3 (2026-12-30)
 
 - Saving a short post or its reply and quote settings checks the version opened for editing. A stale save leaves the editor open.
 - Declining a waiting post checks the version the reviewer saw. If the agent revised it, review the new version before deciding.
 - An event must start after its post is scheduled and published. If publication runs late, the draft says why it stayed unpublished.
+- The shared packages are 0.1.10.
 
 ## 4.14.2 (2026-12-30)
 
