@@ -167,13 +167,19 @@ describe('polls and events', () => {
     await click('Save');
     expect(api.patch.mock.lastCall![1]).toMatchObject({
       event: { startsAt: '2099-05-04T16:00:00.000Z', endsAt: null, place: 'Next door' },
+      expectedUpdatedAt: post.updatedAt,
     });
 
-    const asked = await render(PostEditor, { post: shortPost('p2', { poll: poll() }) });
+    const question = shortPost('p2', { poll: poll() });
+    const asked = await render(PostEditor, { post: question });
     expect(asked.root.querySelector('fieldset')).toBeNull();
     await asked.type(asked.root.querySelector('textarea'), 'Another question');
     await asked.click('Save');
-    expect(api.patch.mock.lastCall![1]).toEqual({ body: 'Another question', mediaIds: [] });
+    expect(api.patch.mock.lastCall![1]).toEqual({
+      body: 'Another question',
+      mediaIds: [],
+      expectedUpdatedAt: question.updatedAt,
+    });
 
     const draft = shortPost('p3', { status: 'draft', poll: poll({ endsAt: null }) });
     const editor = await render(PostEditor, { post: draft });

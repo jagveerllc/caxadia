@@ -5,9 +5,11 @@ using Caxadia.Application.Posts;
 using Caxadia.Application.RateLimits;
 using Caxadia.Application.Workspaces;
 using Caxadia.Domain;
+using Caxadia.Infrastructure;
 using Caxadia.Tests.Onboarding;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Caxadia.Tests.Social;
 
@@ -276,6 +278,27 @@ public sealed class AgentSupervisionTests : SocialTest
         db.ChangeTracker.Clear();
         Assert.Equal("published", (await Publish(team.Agent, draft)).Status);
         Assert.Equal(429, await Status(() => Post(team.Agent, Bot, "Later")));
+    }
+
+    [PostgresFact]
+    public async Task AnEventThatStartsWhileWaitingForAgentSupervisionStaysADraft()
+    {
+        await World(ApprovalRules.Never);
+        var clock = new TestClock();
+        var start = clock.Now.AddHours(1);
+        var draft = await social.CreatePost(team.Agent, new CreatePost(Bot, "Meeting", Status: "draft") { Event = new(start) }, null);
+
+        // Move the clock to the event start as the settings lock is acquired.
+        var options = new DbContextOptionsBuilder<CaxadiaDbContext>().UseNpgsql(connection)
+            .LogTo(message =>
+            {
+                if (message.Contains("AgentSettings") && message.Contains("FOR UPDATE")) clock.Advance(start - clock.Now);
+            }, [RelationalEventId.CommandExecuted]);
+        await using var own = new CaxadiaDbContext(options.Options, clock);
+        using var handlers = new SocialHandlers(own, accounts, time: clock);
+        Assert.Equal(400, await Status(() => handlers.EditPost(team.Agent, draft.Id, new(null, Status: "published"))));
+        Assert.Equal(start, clock.Now);
+        Assert.Equal("draft", await db.Posts.Where(p => p.Id == draft.Id).Select(p => p.Status).SingleAsync());
     }
 
     [PostgresFact]

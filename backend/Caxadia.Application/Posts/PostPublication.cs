@@ -25,14 +25,19 @@ public sealed class PostPublication(ContentAccess access, Interactions interacti
     public async Task Saving(Post post, Author author, Post? answers, string? before, IReadOnlyList<Post> thread, Actor actor, CancellationToken ct)
     {
         // A schedule or approval can change without resubmitting the event itself.
-        if (post.PublishedAt is null && post.EventAt is { } start &&
-            (post.PublishAt >= start || post.Status == "published" && start <= time.GetUtcNow()))
-            throw new RuleException(400, "Publish the event before it starts.");
+        if (post.PublishedAt is null && post.EventAt is not null)
+            CheckEventTime(post, post.Status == "published" ? time.GetUtcNow() : post.PublishAt);
         foreach (var next in thread) (next.Status, next.QuotePolicy, next.Audience) = (post.Status, post.QuotePolicy, post.Audience);
         if (before == "published") await agents.Changing(post, actor, ct);
         else if (post.Status == "published") await agents.Publishing(post, thread, actor, waited: before == "waiting", ct);
         var first = post.Status == "published" && post.PublishedAt is null;
-        if (first) post.PublishedAt = time.GetUtcNow();
+        if (first)
+        {
+            // Supervision may have waited for the agent's lock. Check the exact time we will store.
+            var publishedAt = time.GetUtcNow();
+            CheckEventTime(post, publishedAt);
+            post.PublishedAt = publishedAt;
+        }
         await articles.Saving(post, actor, ct);
         var conversation = first && post.ReplyToId is not null && answers is { Audience: "team" };
         if (first && answers is not null && !conversation) await notifier.Notify(answers.AuthorId, author.Id, actor, post.ReplyToId is null ? "quote" : "reply", post, ct);
@@ -49,6 +54,11 @@ public sealed class PostPublication(ContentAccess access, Interactions interacti
             await tags.Sync(next, ct);
             await links.Sync(next, ct);
         }
+    }
+
+    private static void CheckEventTime(Post post, DateTimeOffset? publication)
+    {
+        if (publication >= post.EventAt) throw new RuleException(400, "Publish the event before it starts.");
     }
 
     /// <summary>
