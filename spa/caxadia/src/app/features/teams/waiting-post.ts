@@ -13,8 +13,8 @@ import type { Post } from '@/api/types';
   template: `
     <app-post-card [post]="post()" (changed)="changed.emit($event)" />
     <div class="waiting-actions">
-      @if (declining()) {
-        <form (submit)="$event.preventDefault(); decline(reason.value)">
+      @if (declining(); as version) {
+        <form (submit)="$event.preventDefault(); decline(reason.value, version)">
           <label [for]="'reason-' + post().id">Why not? The agent gets your answer.</label
           ><textarea
             #reason
@@ -23,14 +23,15 @@ import type { Post } from '@/api/types';
             maxlength="500"
             [id]="'reason-' + post().id"
             [disabled]="busy()"
-            (keydown.escape)="declining.set(false)"
+            (keydown.escape)="declining.set(null)"
           ></textarea>
-          <button type="submit" class="btn btn-danger" [disabled]="busy()">Decline</button
+          <button type="submit" class="btn btn-danger" [disabled]="busy() || card()?.editing()">
+            Decline</button
           ><button
             type="button"
             class="btn btn-ghost"
             [disabled]="busy()"
-            (click)="declining.set(false)"
+            (click)="declining.set(null)"
           >
             Cancel
           </button>
@@ -46,8 +47,8 @@ import type { Post } from '@/api/types';
         ><button
           type="button"
           class="btn btn-secondary"
-          [disabled]="busy()"
-          (click)="declining.set(true)"
+          [disabled]="busy() || card()?.editing()"
+          (click)="declining.set(post().updatedAt)"
         >
           Decline…
         </button>
@@ -87,7 +88,7 @@ export class WaitingPost {
   private readonly api = inject(Api);
   private readonly announcer = inject(Announcer);
   protected readonly card = viewChild(PostCard);
-  protected readonly declining = signal(false);
+  protected readonly declining = signal<string | null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
 
@@ -98,14 +99,14 @@ export class WaitingPost {
     );
   }
 
-  protected decline(reason: string): Promise<void> {
+  protected decline(reason: string, expectedUpdatedAt: string): Promise<void> {
     return this.decide('Declined.', () =>
-      this.api.post(`/posts/${this.post().id}/decline`, { reason })
+      this.api.post(`/posts/${this.post().id}/decline`, { reason, expectedUpdatedAt })
     );
   }
 
   private async decide(done: string, send: () => Promise<unknown>): Promise<void> {
-    if (this.busy()) return;
+    if (this.busy() || this.card()?.editing()) return;
     this.busy.set(true);
     this.error.set('');
     try {
@@ -114,7 +115,10 @@ export class WaitingPost {
       this.changed.emit(null);
     } catch (e) {
       this.error.set(errorMessage(e));
-      if (e instanceof HttpErrorResponse && e.status === 409) this.outdated.emit();
+      if (e instanceof HttpErrorResponse && e.status === 409) {
+        this.declining.set(null);
+        this.outdated.emit();
+      }
     } finally {
       this.busy.set(false);
     }

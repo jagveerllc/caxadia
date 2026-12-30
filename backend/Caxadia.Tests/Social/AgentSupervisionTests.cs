@@ -113,6 +113,19 @@ public sealed class AgentSupervisionTests : SocialTest
     }
 
     [PostgresFact]
+    public async Task DecliningAnEarlierVersionLeavesTheRevisedSubmissionWaiting()
+    {
+        await World(ApprovalRules.Always);
+        var original = await Post(team.Agent, Bot, "First version");
+        var revised = await social.EditPost(team.Agent, original.Id, new UpdatePost("Revised version", Status: "published"));
+        Assert.Equal(409, await Status(() => social.Send(new DeclinePostCommand(alice, original.Id, "Too long", original.UpdatedAt))));
+        Assert.Equal("Revised version", Assert.Single(await Queue(alice)).Body);
+        Assert.Empty(await Inbox(team.Agent));
+        await social.Send(new DeclinePostCommand(alice, revised.Id, "Still too long", revised.UpdatedAt));
+        Assert.Empty(await Queue(alice));
+    }
+
+    [PostgresFact]
     public async Task ADeclinedPostGoesBackToTheAgentWithTheReason()
     {
         await World(ApprovalRules.Always);

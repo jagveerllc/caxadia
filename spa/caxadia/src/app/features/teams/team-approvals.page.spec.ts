@@ -73,8 +73,24 @@ describe('TeamApprovalsPage', () => {
     root.querySelector('textarea')!.value = 'Too long';
     button('Decline').click();
     await show();
-    expect(api.post).toHaveBeenCalledWith('/posts/p1/decline', { reason: 'Too long' });
+    expect(api.post).toHaveBeenCalledWith('/posts/p1/decline', {
+      reason: 'Too long',
+      expectedUpdatedAt: waiting('p1').updatedAt,
+    });
     expect(bodies()).toEqual(['Body p2']);
+  });
+
+  it('asks for a new decision when a submission changes before decline', async () => {
+    const { root, button, bodies, show } = await render();
+    button('Decline…').click();
+    await show();
+    api.post.mockRejectedValue(new HttpErrorResponse({ status: 409 }));
+    api.get.mockResolvedValue({ items: [{ ...waiting('p1'), body: 'Revised' }] });
+    button('Decline').click();
+    await show();
+    expect(bodies()).toEqual(['Revised']);
+    expect(root.querySelector('textarea')).toBeNull();
+    expect(button('Decline…')).toBeDefined();
   });
 
   it('shows what the agent changed in the meantime, and why nothing was published', async () => {

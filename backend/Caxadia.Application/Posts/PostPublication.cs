@@ -24,6 +24,10 @@ public sealed class PostPublication(ContentAccess access, Interactions interacti
     /// <param name="thread">The posts after it while it wasn't published (<see cref="PostThreads"/>).</param>
     public async Task Saving(Post post, Author author, Post? answers, string? before, IReadOnlyList<Post> thread, Actor actor, CancellationToken ct)
     {
+        // A schedule or approval can change without resubmitting the event itself.
+        if (post.PublishedAt is null && post.EventAt is { } start &&
+            (post.PublishAt >= start || post.Status == "published" && start <= time.GetUtcNow()))
+            throw new RuleException(400, "Publish the event before it starts.");
         foreach (var next in thread) (next.Status, next.QuotePolicy, next.Audience) = (post.Status, post.QuotePolicy, post.Audience);
         if (before == "published") await agents.Changing(post, actor, ct);
         else if (post.Status == "published") await agents.Publishing(post, thread, actor, waited: before == "waiting", ct);

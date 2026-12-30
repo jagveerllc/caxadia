@@ -136,13 +136,16 @@ export class PostEditor implements OnInit {
     return status !== 'published' && !replyToId && !quote;
   });
   private before = '';
+  // The surrounding list can refresh while this editor still contains the earlier text.
+  private original!: Post;
 
   constructor() {
     afterNextRender(() => this.fields().focus());
   }
 
   ngOnInit(): void {
-    this.writing.load(this.post());
+    this.original = this.post();
+    this.writing.load(this.original);
     this.before = this.writing.snapshot();
   }
 
@@ -155,14 +158,15 @@ export class PostEditor implements OnInit {
     if (!this.canSave()) return;
     this.busy.set(true);
     this.error.set('');
-    const { id, updatedAt, status } = this.post();
+    const { id, updatedAt, status } = this.original;
     const { thread, ...first } = this.writing.content();
     try {
       await this.fields().saveAltText();
       const post = await this.api.patch<Post>(`/posts/${id}`, {
         ...first,
-        ...(status === 'published' ? {} : { thread, expectedUpdatedAt: updatedAt }),
+        ...(status === 'published' ? {} : { thread }),
         ...changes,
+        expectedUpdatedAt: updatedAt,
       });
       this.announcer.announce(
         status !== 'draft' ? 'Post updated.' : changes.status ? 'Posted.' : 'Draft saved.'
