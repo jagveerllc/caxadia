@@ -76,6 +76,28 @@ public sealed class ScheduledDraftTests : SocialTest
     }
 
     [PostgresFact]
+    public async Task AnEventMustStartAfterThePlannedAndActualPublication()
+    {
+        var alice = await Person("alice");
+        var at = InAnHour;
+        var draft = await social.CreatePost(alice, new CreatePost(alice.Require(), "Meet here", Status: "draft")
+            { Event = new(at.AddHours(1)), PublishAt = at }, null);
+        Assert.Equal(400, await Status(() => social.EditPost(alice, draft.Id, new(null) { PublishAt = at.AddHours(1) })));
+        Assert.Equal(400, await Status(() => social.EditPost(alice, draft.Id, new(null) { Event = new(at.AddMinutes(-5)) })));
+
+        // The job runs late and the event has begun. Keep the draft for the editor to reschedule.
+        await Due(draft.Id);
+        await db.Posts.Where(p => p.Id == draft.Id).ExecuteUpdateAsync(s => s.SetProperty(p => p.EventAt, DateTimeOffset.UtcNow.AddMinutes(-1)));
+        Assert.True(await RunJob());
+        var refused = await Stored(draft.Id);
+        Assert.Equal("draft", refused.Status);
+        Assert.Null(refused.PublishAt);
+        Assert.Contains("before it starts", refused.ScheduleProblem);
+        var published = await social.EditPost(alice, draft.Id, new(null, Status: "published") { Event = new(at.AddDays(1)) });
+        Assert.Equal("published", published.Status);
+    }
+
+    [PostgresFact]
     public async Task AThreadIsPublishedAsAWholeOnAnyPlan()
     {
         var alice = await Person("alice"); var bob = await Person("bob");

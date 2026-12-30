@@ -8,7 +8,7 @@ import { QUOTE_CHOICES, REPLY_CHOICES } from './interactions';
 
 /**
  * Changes who may reply to or quote a post after it was published (`PATCH
- * /api/posts/{id}` with `replies` and `quotes` only, which leaves its content as it is). Only a
+ * /api/posts/{id}` with the policies and the version being edited). Only a
  * conversation's first post sets who can reply. Emits `closed` with the saved post, or null when
  * cancelled.
  */
@@ -84,10 +84,12 @@ export class InteractionSettings implements OnInit {
   readonly error = signal('');
   replies: ReplyPolicy = 'anyone';
   quotes: QuotePolicy = 'anyone';
+  private original!: Post;
 
   ngOnInit(): void {
-    this.replies = this.post().replyPolicy ?? 'anyone';
-    this.quotes = this.post().quotePolicy ?? 'anyone';
+    this.original = this.post();
+    this.replies = this.original.replyPolicy ?? 'anyone';
+    this.quotes = this.original.quotePolicy ?? 'anyone';
   }
 
   async save(): Promise<void> {
@@ -95,9 +97,10 @@ export class InteractionSettings implements OnInit {
     this.busy.set(true);
     this.error.set('');
     try {
-      const post = await this.api.patch<Post>(`/posts/${this.post().id}`, {
+      const post = await this.api.patch<Post>(`/posts/${this.original.id}`, {
+        expectedUpdatedAt: this.original.updatedAt,
         quotes: this.quotes,
-        ...(this.post().replyToId ? {} : { replies: this.replies }),
+        ...(this.original.replyToId ? {} : { replies: this.replies }),
       });
       this.announcer.announce('Saved who can reply or quote.');
       this.closed.emit(post);

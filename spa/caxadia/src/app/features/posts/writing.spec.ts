@@ -150,6 +150,28 @@ describe('writing: post editing, reply and quote settings, edit history', () => 
     }
   });
 
+  it('saves against the version opened for editing even if the card has refreshed', async () => {
+    const post = shortPost('p1');
+    const { fixture, root } = await render(PostEditor, { post });
+    const box = root.querySelector('textarea')!;
+    box.value = 'My unsaved change';
+    box.dispatchEvent(new Event('input'));
+    fixture.componentRef.setInput('post', {
+      ...post,
+      body: 'Another edit',
+      updatedAt: '2026-12-10T10:00:00Z',
+    });
+    fixture.detectChanges();
+    api.patch.mockRejectedValue(new Error('An editor saved first.'));
+    await fixture.componentInstance.save();
+    expect(api.patch).toHaveBeenCalledWith('/posts/p1', {
+      body: 'My unsaved change',
+      mediaIds: [],
+      expectedUpdatedAt: post.updatedAt,
+    });
+    expect(box.value).toBe('My unsaved change');
+  });
+
   it('saves on Ctrl+Enter and ⌘+Enter', async () => {
     api.patch.mockImplementation((_path: string, changes: object) =>
       Promise.resolve(shortPost('p1', changes))
@@ -242,7 +264,11 @@ describe('writing: post editing, reply and quote settings, edit history', () => 
     await settled(fixture);
 
     expect(media.updateAltText).toHaveBeenCalledWith('m1', 'A sleeping cat');
-    expect(api.patch).toHaveBeenCalledWith('/posts/p1', { body: 'Hello again', mediaIds: ['m1'] });
+    expect(api.patch).toHaveBeenCalledWith('/posts/p1', {
+      body: 'Hello again',
+      mediaIds: ['m1'],
+      expectedUpdatedAt: post.updatedAt,
+    });
     expect(order).toEqual(['alt', 'post']);
     expect(changed).toHaveBeenCalledWith({ ...saved, repostedBy: null, repostedAt: null });
     expect(root.querySelector('app-post-editor')).toBeNull();
@@ -333,7 +359,11 @@ describe('writing: post editing, reply and quote settings, edit history', () => 
     api.patch.mockResolvedValue(saved);
     click(root, 'Save');
     await settled(fixture);
-    expect(api.patch).toHaveBeenCalledWith('/posts/p1', { quotes: 'followers', replies: 'nobody' });
+    expect(api.patch).toHaveBeenCalledWith('/posts/p1', {
+      quotes: 'followers',
+      replies: 'nobody',
+      expectedUpdatedAt: post.updatedAt,
+    });
     expect(changed).toHaveBeenCalledWith({ ...saved, repostedBy: null, repostedAt: null });
     expect(root.querySelector('[role="dialog"]')).toBeNull();
 
@@ -346,7 +376,10 @@ describe('writing: post editing, reply and quote settings, edit history', () => 
     api.patch.mockResolvedValue(reply);
     click(second.root, 'Save');
     await settled(second.fixture);
-    expect(api.patch).toHaveBeenLastCalledWith('/posts/r1', { quotes: 'anyone' });
+    expect(api.patch).toHaveBeenLastCalledWith('/posts/r1', {
+      quotes: 'anyone',
+      expectedUpdatedAt: reply.updatedAt,
+    });
 
     // Escape closes it without saving.
     click(second.root, 'Who can reply or quote');

@@ -25,7 +25,7 @@ public static class PostEndpoints
             .MeasureOnSuccess("post_created", (answer, arguments) => IsNew(answer, "post") && Publishes(arguments))
             .MeasureOnSuccess("article_published", (answer, arguments) => IsNew(answer, "article") && Publishes(arguments)).AllowKeys("read");
         api.MapDelete("/posts/{id:guid}", async (HttpContext h, ISender s, Guid id, CancellationToken ct) => { await s.Send(new DeletePostCommand(h.CurrentActor(), id), ct); return Results.NoContent(); }).AllowAgents();
-        api.MapPost("/posts/{id:guid}/decline", (HttpContext h, ISender s, Guid id, DeclinePost? r, CancellationToken ct) => s.Send(new DeclinePostCommand(h.CurrentActor(), id, r?.Reason), ct));
+        api.MapPost("/posts/{id:guid}/decline", (HttpContext h, ISender s, Guid id, DeclinePost? r, CancellationToken ct) => s.Send(new DeclinePostCommand(h.CurrentActor(), id, r?.Reason, r?.ExpectedUpdatedAt), ct));
         // What the people of a team say about a draft of it.
         api.MapGet("/posts/{id:guid}/comments", (HttpContext h, ISender s, Guid id, string? cursor, int? limit, CancellationToken ct) => s.Send(new ListDraftCommentsQuery(h.CurrentActor(), id, cursor, limit ?? 50), ct));
         api.MapPost("/posts/{id:guid}/comments", async (HttpContext h, ISender s, Guid id, AddDraftComment r, CancellationToken ct) => Results.Created($"/api/posts/{id}/comments", await s.Send(new AddDraftCommentCommand(h.CurrentActor(), id, r.Body), ct)));

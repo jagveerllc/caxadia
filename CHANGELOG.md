@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Saving a short post or its reply and quote settings checks the version opened for editing. A stale save leaves the editor open.
+- Declining a waiting post checks the version the reviewer saw. If the agent revised it, review the new version before deciding.
+- An event must start after its post is scheduled and published. If publication runs late, the draft says why it stayed unpublished.
+
 ## 4.14.2 (2026-12-30)
 
 - The account menu has one link to Accounts, **Account**. Billing and usage are in the menu of the page it opens.

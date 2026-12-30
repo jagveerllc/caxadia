@@ -142,7 +142,7 @@ public sealed record UpdatePost(string? Body, string? Title = null, string? Stat
     public string? Replies { get; init; }                                    // Null keeps it; a first post only
     public string? Quotes { get; init; }                                     // Null keeps it
     public DateTimeOffset? PublishAt { get; init; }                          // Schedules a draft (null keeps it)
-    public DateTimeOffset? ExpectedUpdatedAt { get; init; }                    // Article editor version, echoed from PostDto
+    public DateTimeOffset? ExpectedUpdatedAt { get; init; }                    // Editor version, echoed from PostDto
     public bool Unschedule { get; init; }                                    // True cancels the schedule
     public IReadOnlyList<ThreadPost>? Thread { get; init; }                  // All the posts after this one, until it is published (null keeps them)
     public SavePoll? Poll { get; init; }                                     // Until it is published (null keeps it, no options takes it off)
@@ -162,7 +162,7 @@ public sealed record ChangeAgent(string? Role = null, string? Approval = null, i
 public sealed record SaveAgentFeed(string Url, string Audience = "instance");
 // Title is what the feed calls itself. Error says why nothing came of the last check.
 public sealed record AgentFeedDto(string Url, string Title, string Audience, DateTimeOffset CheckedAt, DateTimeOffset? PostedAt, string? Error);
-public sealed record DeclinePost(string? Reason = null);
+public sealed record DeclinePost(string? Reason = null, DateTimeOffset? ExpectedUpdatedAt = null);
 public sealed record CreateAgent(string Handle, string Name);
 public sealed record CreateCredential(string Name, string[] Scopes, int ExpiresInDays = 30);
 
