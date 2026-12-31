@@ -22,3 +22,8 @@ the repository's history records who they are.
 
 User posts, articles and uploaded media keep their authors' rights and
 licenses; the software license does not cover them.
+
+The web app's npm dependencies keep their own licenses. The production build
+lists them in 3rdpartylicenses.txt, which the web app serves at that address.
+Its fonts are under the SIL Open Font License 1.1, and each family's license
+text is at /fonts/licenses/<family>/LICENSE.

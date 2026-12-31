@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The web app serves the licenses of its npm dependencies at `/3rdpartylicenses.txt`. Whoever passes on its image passes them on too.
+
 ## 4.14.3 (2026-12-30)
 
 - Saving a short post or its reply and quote settings checks the version opened for editing. A stale save leaves the editor open.

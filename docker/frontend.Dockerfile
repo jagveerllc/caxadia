@@ -25,6 +25,8 @@ COPY --link docker/nginx/templates/ /etc/nginx/templates/
 COPY --link docker/nginx/snippets/ /etc/nginx/snippets/
 COPY --link --chmod=0755 docker/nginx/entrypoint/ /docker-entrypoint.d/
 COPY --link --from=build /src/dist/caxadia/browser/ /usr/share/nginx/html/
+# The licenses of the web app's npm dependencies (NOTICE), which Angular writes next to browser/.
+COPY --link --from=build /src/dist/caxadia/3rdpartylicenses.txt /usr/share/nginx/html/
 ENV API_UPSTREAM="" \
     NGINX_API_MAX_BODY_SIZE="16m" \
     CSP_CONNECT_SRC="" \
