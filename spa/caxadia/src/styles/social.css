@@ -166,13 +166,14 @@ a.btn-primary:not([aria-disabled='true']):hover {
   min-width: 0;
 }
 .composer textarea {
-  border: none;
+  border: 1px solid var(--color-line-field);
+  border-radius: 0.5rem;
   background: none;
   width: 100%;
   color: var(--color-fg);
   font-size: 0.95rem;
   line-height: 1.6;
-  padding: 0.4rem 0;
+  padding: 0.4rem 0.65rem;
   min-height: 4.5rem;
   resize: vertical;
 }

@@ -16,8 +16,8 @@
     <PackageReference Include="Npgsql" Version="10.0.4" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Jagveer.Platform.Contracts" Version="[0.1.10]" />
-    <PackageReference Include="Jagveer.Platform.Runtime" Version="[0.1.10]" />
+    <PackageReference Include="Jagveer.Platform.Contracts" Version="[0.1.11]" />
+    <PackageReference Include="Jagveer.Platform.Runtime" Version="[0.1.11]" />
   </ItemGroup>
   <ItemGroup>
     <!-- The reader pages' stylesheet, served at /read/reader.css. -->
